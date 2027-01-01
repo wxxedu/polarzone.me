@@ -9,8 +9,11 @@
   const svg = (parent, tag, set = {}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in set) e.setAttribute(k, set[k]); parent.append(e); return e; };
 
   const years = $$('section', stage).map((el) => ({ el, year: el.dataset.year, button: $('.galaxy', el), months: $$('.month', el).map((m) => ({ el: m, month: +m.dataset.month, world: $('.world', m), body: $('.body', m), name: $('.world b', m),
-    k: 0, moons: $$('.moon', m).map((a, i) => ({ a, body: $('svg', a), label: $('span', a), free: i * 2.6 + +m.dataset.month })) })) }));
+    k: 0, moons: $$('.moon', m).map((a, i) => ({ a, words: +a.style.getPropertyValue('--words'), body: $('svg', a), label: $('span', a), free: i * 2.6 + +m.dataset.month })) })) }));
   const months = years.flatMap((y) => y.months.map((m) => Object.assign(m, { of: y, id: `${y.year}-${m.month}` })));
+  // The longer the post, the larger its moon, and a month's planet by all that was written in it: the area goes with the words.
+  const grown = (words, usual, least, most) => clamp(Math.sqrt(words / usual), least, most);
+  for (const m of months) { m.grow = grown(m.moons.reduce((n, o) => n + o.words, 0), 2400, .6, 1.2); for (const o of m.moons) o.grow = grown(o.words, 1500, .62, 1.35); }
   for (const y of years) { drawGalaxy(y); y.path = svg(back, 'g', { class: 'hop' }); }
   for (const m of months) { m.ringBack = svg(back, 'path', { class: 'ring' }); m.ringFront = svg(front, 'path', { class: 'ring' }); }
 
@@ -38,10 +41,10 @@
       const spot = (i) => { if (upright) return { x: W / 2 + (i % 2 ? 1 : -1) * w * .23, y: box.y + (i + .5) * high };
         const row = Math.floor(i / cols), c = row % 2 ? cols - 1 - i % cols : i % cols; return { x: x0 + (c + .5) * w / cols, y: box.y + box.h / 2 + (row - (rows - 1) / 2) * high + (i % 2 ? 1 : -1) * high * (rows > 1 ? .09 : .15) }; };
       for (const m of y.months) Object.assign(m, spot(m.month - first));
-      for (const m of y.months) { m.x += y.ox; m.y += y.oy; }
+      for (const m of y.months) { m.x += y.ox; m.y += y.oy; m.R = y.R * m.grow; }
       // A hop from each month to the next one written in; months without a post are pebbles passed on the way.
       let d = ''; y.path.replaceChildren();
-      y.months.forEach((m, i) => { const b = y.months[i + 1]; if (!b) return; const s = y.R * .8, far = Math.hypot(b.x - m.x, b.y - m.y), ax = m.x, ay = m.y - s, bx = b.x, by = b.y - s;
+      y.months.forEach((m, i) => { const b = y.months[i + 1]; if (!b) return; const far = Math.hypot(b.x - m.x, b.y - m.y), ax = m.x, ay = m.y - m.R * .8, bx = b.x, by = b.y - b.R * .8;
         d += upright ? `M${m.x} ${m.y}Q${(m.x + b.x) / 2 + (b.x >= m.x ? 1 : -1) * far * .3} ${(m.y + b.y) / 2 - far * .34} ${b.x} ${b.y}` : `M${ax} ${ay}Q${(ax + bx) / 2} ${Math.min(ay, by) - far * .42} ${bx} ${by}`; });
       svg(y.path, 'path', { d, 'vector-effect': 'non-scaling-stroke' });
       for (let i = 0; i < n; i++) if (!y.months.some((m) => m.month === first + i)) { const p = spot(i); svg(y.path, 'circle', { cx: p.x + y.ox, cy: p.y + y.oy, r: 5 }); }
@@ -50,7 +53,7 @@
   const find = (id) => { const m = months.find((v) => v.id === id); if (m) return { level: 2, m, y: m.of, id }; const y = years.find((v) => v.year === id); return y ? { level: 1, y, id } : id === 'all' ? { level: 0, id } : null; };
   const latest = () => find(years.at(-1).year);
   function view(p) {
-    if (p.level === 2) return { x: p.m.x, y: p.m.y, s: (upright ? (low() ? W * .26 : W * .34) : Math.min(H * .36, 320)) / (2 * p.y.R) };
+    if (p.level === 2) return { x: p.m.x, y: p.m.y, s: (upright ? (low() ? W * .26 : W * .34) : Math.min(H * .36, 320)) / (2 * p.m.R) };
     if (p.level === 1) return { x: p.y.ox + W / 2, y: p.y.oy + H / 2, s: 1 };
     const last = years.at(-1), wide = last.ox + W; return { x: wide / 2, y: H / 2 + (years.length > 1 ? H * .175 : 0), s: Math.min(upright ? .62 : .5, W * .92 / wide) };
   }
@@ -99,7 +102,7 @@
       y.spiral.style.opacity = lerp(lerp(1, .1, near), 0, close); y.button.style.setProperty('--said', 1 - clamp(near * 2, 0, 1));
       y.path.setAttribute('transform', `translate(${W / 2 - cam.x * cam.s} ${cam.c - cam.y * cam.s}) scale(${cam.s})`); y.path.style.opacity = lerp(0, .8, near) * lerp(1, .35, close);
       for (const m of y.months) {
-        const x = X(m.x), v = Y(m.y), R = y.R * cam.s, k = m.k, away = x < -600 || x > W + 600 || v < -600 || v > H + 600;
+        const x = X(m.x), v = Y(m.y), R = m.R * cam.s, k = m.k, away = x < -600 || x > W + 600 || v < -600 || v > H + 600;
         m.el.style.visibility = m.ringBack.style.visibility = m.ringFront.style.visibility = away ? 'hidden' : ''; if (away) continue;
         m.world.style.transform = `translate(${x}px, ${v}px)`; m.body.style.transform = `translate(-50%, -50%) scale(${R / 124})`; // drawn 400 wide, the planet itself 248
         m.name.style.transform = `translate(-50%, ${R * (upright ? 1.02 : 1.3)}px)`; m.name.style.opacity = near * (1 - close);
@@ -112,7 +115,7 @@
           if (!still.matches) o.free += dt * .3 * (1 - k);
           // Near, each moon has a place of its own, so that its name can be read and touched.
           const place = (upright && !low() ? (n === 1 ? 1.35 : -1.9 + i * 2 * Math.PI / n) : (n === 1 ? .12 : Math.PI + .12 + i * 2 * Math.PI / n)) + (still.matches ? 0 : Math.sin(time * .5 + i * 2) * .035);
-          const turn = Math.atan2(Math.sin(place - o.free), Math.cos(place - o.free)), t = o.free + turn * k, ex = Math.cos(t) * rx, ey = Math.sin(t) * ry, size = lerp(R * .95, upright ? 104 : 168, k);
+          const turn = Math.atan2(Math.sin(place - o.free), Math.cos(place - o.free)), t = o.free + turn * k, ex = Math.cos(t) * rx, ey = Math.sin(t) * ry, size = lerp(y.R * cam.s * .95 * o.grow, upright ? 104 * Math.min(o.grow, 1.2) : 168 * o.grow, k);
           o.a.style.transform = `translate(${x + ex * c - ey * s}px, ${v + ex * s + ey * c}px)`; o.a.style.zIndex = Math.sin(t) < 0 && k < .5 ? 1 : 4;
           o.body.style.transform = `translate(-50%, -50%) scale(${size / 200})`; o.label.style.transform = `translate(-50%, ${size * .47}px)`; o.label.style.opacity = clamp(k * 2 - 1, 0, 1);
         });

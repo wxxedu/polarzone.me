@@ -67,11 +67,12 @@ blockquote p { margin: 0; }
 .line .year { box-sizing: border-box; width: calc(var(--x) + 100px); padding: 0 0 10px var(--x); justify-content: center; font-size: 30px; line-height: 1.5; color: #f4c95d; }
 .line time { flex: none; width: calc(var(--x) - 14px); margin-right: 14px; text-align: right; color: #c5c0e6; font-size: 17px; }
 .line a { flex: 1; display: flex; align-items: center; gap: 24px; min-width: 0; }
-.line .planet { flex: none; width: 100px; }
+/* The longer the post, the larger its planet: the area goes with the words. */
+.line .planet { --w: calc(92px * clamp(.62, sqrt(var(--words) / 1500), 1.35)); flex: none; width: var(--w); margin: 0 calc((100px - var(--w)) / 2); }
 .line b { display: block; font-size: 23px; line-height: 1.5; } .line a:hover b { color: #f4c95d; }
 .first { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: #d8d3ee; font-size: 16px; line-height: 1.7; }
 @media (max-width: 640px) {
-  .line { --x: 0px; } .line::before { left: 42px; } .line .planet { width: 84px; } .line a { gap: 14px; }
+  .line { --x: 0px; } .line::before { left: 42px; } .line .planet { --w: calc(78px * clamp(.62, sqrt(var(--words) / 1500), 1.3)); margin: 0 calc((84px - var(--w)) / 2); } .line a { gap: 14px; }
   .line li { display: block; margin-top: 18px; } .line .year { display: flex; width: 84px; margin: 0; }
   .line time { display: block; width: auto; margin: 0 0 -6px 98px; text-align: left; font-size: 15px; }
 }

@@ -10,6 +10,6 @@ deep: true
 <ol class="line">
 {% assign year = '' %}{% assign after = nil %}{% for post in site.posts %}{% assign y = post.date | date: '%Y' %}{% assign day = post.date | date: '%s' | divided_by: 86400 %}{% comment %}The further apart two posts, the longer the way between them.{% endcomment %}{% assign gap = 0 %}{% if after %}{% assign gap = after | minus: day | times: 2 | at_most: 160 %}{% endif %}{% assign after = day %}
 {% if y != year %}<li class="year">{{ y }}</li>{% assign year = y %}{% endif %}
-<li style="--gap:{{ gap }}px"><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%-m 月 %-d 日' }}</time><a href="../{{ post.slug }}/">{% include planet.html kind=post.planet %}<span><b>{{ post.title | escape }}</b><span class="first">{{ post.excerpt | strip_html | strip | truncate: 140, '……' }}</span></span></a></li>
+<li style="--gap:{{ gap }}px;--words:{{ post.content | strip_html | strip_newlines | remove: ' ' | size }}"><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%-m 月 %-d 日' }}</time><a href="../{{ post.slug }}/">{% include planet.html kind=post.planet %}<span><b>{{ post.title | escape }}</b><span class="first">{{ post.excerpt | strip_html | strip | truncate: 140, '……' }}</span></span></a></li>
 {% endfor %}</ol>
 </main>

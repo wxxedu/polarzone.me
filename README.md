@@ -15,7 +15,7 @@ planet: lamp
 正文
 ```
 
-`planet` 是这篇文章的星球上放什么，可选的都画在 `_includes/thing.html` 里，不写就是玫瑰。
+`planet` 是这篇文章的星球上放什么，可选的都画在 `_includes/thing.html` 里，不写就是玫瑰；星球的地貌画在 `_includes/surface.html`，颜色在 `_includes/planet.html`，用同一个名字。星球的大小按字数自动算。
 
 作品写在 `_data/works.yml`。
 

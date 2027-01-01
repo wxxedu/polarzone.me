@@ -12,7 +12,7 @@ part: blog
 <svg class="paths back" aria-hidden="true"></svg>
 {% for y in years %}<section data-year="{{ y.name }}"><button class="galaxy" type="button"><b>{{ y.name }}</b><small>{{ y.items | size }} 篇</small></button>
 {% assign months = y.items | group_by_exp: 'p', "p.date | date: '%-m'" %}{% for m in months %}<div class="month" data-month="{{ m.name }}"><button class="world" type="button">{% assign id = y.name | append: '-' | append: m.name %}{% include month.html month=m.name id=id %}<b>{{ m.name }} 月</b></button>
-{% for post in m.items %}<a class="moon" href="{{ post.slug }}/">{% include planet.html kind=post.planet %}<span><b>{{ post.title | escape }}</b><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%-m 月 %-d 日' }}</time></span></a>
+{% for post in m.items %}<a class="moon" style="--words:{{ post.content | strip_html | strip_newlines | remove: ' ' | size }}" href="{{ post.slug }}/">{% include planet.html kind=post.planet %}<span><b>{{ post.title | escape }}</b><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%-m 月 %-d 日' }}</time></span></a>
 {% endfor %}</div>{% endfor %}
 </section>{% endfor %}
 <svg class="paths front" aria-hidden="true"></svg>
