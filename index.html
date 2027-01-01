@@ -3,32 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Xiuxuan Wang</title>
-<meta name="description" content="在新加坡国立大学 AIDF 做 AI agents。">
+<title>小王子</title>
 <meta name="theme-color" content="#0e1433">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2L19.5 12.5L30 16L19.5 19.5L16 30L12.5 19.5L2 16L12.5 12.5Z' fill='%23f4c95d'/%3E%3C/svg%3E">
 <style>
 /* A drawing of our own: a child on a very small planet, with a rose. Touch it and the sun goes down once more. */
-html { background: #0e1433; }
-body { margin: 0; color: #f3ecdc; font: 17px/1.75 system-ui, "PingFang SC", "Noto Sans SC", sans-serif; }
-.hero { position: relative; height: 100vh; height: 100svh; min-height: 480px; overflow: hidden; }
-.who { position: absolute; z-index: 1; pointer-events: none; top: 9%; left: 24px; right: 24px; text-align: center; text-shadow: 0 1px 14px #0e1433; }
-h1 { margin: 0; font: 500 clamp(34px, 4.2vw, 60px)/1.15 "Iowan Old Style", Palatino, Georgia, serif; }
-.who p { margin: 12px 0 0; }
-.hero::after { content: ""; position: absolute; inset: auto 0 0; height: 22%; background: linear-gradient(#0e143300, #0e1433); pointer-events: none; }
-/* No stars behind the name. */
-#stars { --at: 50% calc(9% + 48px); --size: max(190px, 17vw) 90px; -webkit-mask: radial-gradient(ellipse var(--size) at var(--at), transparent 80%, #000); mask: radial-gradient(ellipse var(--size) at var(--at), transparent 80%, #000); }
-@media (min-aspect-ratio: 3/2) { #stars { --at: 19vw calc(36% + 70px); --size: 17vw 120px; } .who { top: 36%; left: 8vw; right: auto; width: 25vw; text-align: left; } }
-main { position: relative; max-width: 640px; margin: 0 auto; padding: 72px 24px 96px; }
-h2 { margin: 0 0 12px; font-size: 15px; font-weight: 500; color: #b9b3d6; }
-section + section { margin-top: 56px; }
-main p { margin: 4px 0 0; }
-main a { color: #f4c95d; text-underline-offset: 4px; }
-main a:focus-visible { outline: 2px solid #f4c95d; outline-offset: 4px; border-radius: 2px; }
-.name { font-size: 21px; }
-#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; border: 0; padding: 0; background: none; touch-action: manipulation; }
+html, body { height: 100%; margin: 0; background: #0e1433; overflow: hidden; }
+#scene { position: fixed; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; border: 0; padding: 0; background: none; touch-action: manipulation; }
 #scene:focus-visible { outline: 2px solid #f4c95d; outline-offset: -6px; }
-.sky { position: absolute; inset: 0; background: linear-gradient(#0b1030 0, #1a2358 48%, #3d3f7c 78%, #6b5a92 100%); }
+.sky { position: fixed; inset: 0; background: linear-gradient(#0b1030 0, #1a2358 48%, #3d3f7c 78%, #6b5a92 100%); }
 .dusk { opacity: 0; background: linear-gradient(#2b2a63 0, #7c4a80 34%, #e0785f 62%, #f7b267 82%, #fbdc9a 100%); }
 svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .world { overflow: visible; }
@@ -53,8 +36,6 @@ svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 </style>
 </head>
 <body>
-<header class="hero">
-<div class="who"><h1>Xiuxuan Wang</h1><p>在 NUS AIDF 做 AI agents</p></div>
 <button id="scene" aria-label="小王子坐在他的小行星上看星星。点一下，再看一次日落">
 <span class="sky"></span><span class="sky dusk"></span>
 <svg id="stars" aria-hidden="true"></svg>
@@ -101,18 +82,6 @@ svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   </g>
 </svg>
 </button>
-</header>
-<main>
-<section>
-<h2>项目</h2>
-<a class="name" href="https://games.polarzone.me">血染钟楼</a>
-<p>和朋友们一起玩的线上版。</p>
-</section>
-<section>
-<h2>联系</h2>
-<a class="name" href="https://github.com/wxxedu">GitHub</a>
-</section>
-</main>
 <script>
 const scene = document.getElementById('scene'), $ = (id) => document.getElementById(id);
 let seed = 12; const roll = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
