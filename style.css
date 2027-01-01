@@ -53,3 +53,21 @@ blockquote p { margin: 0; }
 /* The underside of the planet, where the sky begins again. */
 .others { position: relative; padding-top: 130px; }
 .others::before { content: ""; position: absolute; inset: -1px 0 auto; height: 84px; background: radial-gradient(ellipse 78vw 84px at 50% 0, #f8ebcd 99.400%, #0000); }
+.views { display: flex; justify-content: center; gap: 28px; margin-top: 14px; color: #c5c0e6; }
+.views a { padding: 4px 2px; border-bottom: 2px solid transparent; } .views a:hover { color: #fff1cf; }
+.views [aria-current] { color: #f4c95d; border-color: #f4c95d; }
+/* The flight from one planet to the next. */
+.line { --x: 150px; position: relative; list-style: none; max-width: 720px; margin: 44px auto 0; padding: 0; text-align: left; }
+.line::before { content: ""; position: absolute; left: calc(var(--x) + 50px); top: 56px; bottom: 60px; border-left: 3px dotted #f4c95d99; }
+.line li { position: relative; padding-top: var(--gap, 0); display: flex; align-items: center; }
+.line .year { box-sizing: border-box; width: calc(var(--x) + 100px); padding: 0 0 10px var(--x); justify-content: center; font-size: 30px; line-height: 1.5; color: #f4c95d; }
+.line time { flex: none; width: calc(var(--x) - 14px); margin-right: 14px; text-align: right; color: #c5c0e6; font-size: 17px; }
+.line a { flex: 1; display: flex; align-items: center; gap: 24px; min-width: 0; }
+.line .planet { flex: none; width: 100px; }
+.line b { display: block; font-size: 23px; line-height: 1.5; } .line a:hover b { color: #f4c95d; }
+.first { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; color: #d8d3ee; font-size: 16px; line-height: 1.7; }
+@media (max-width: 640px) {
+  .line { --x: 0px; } .line::before { left: 42px; } .line .planet { width: 84px; } .line a { gap: 14px; }
+  .line li { display: block; margin-top: 18px; } .line .year { display: flex; width: 84px; margin: 0; }
+  .line time { display: block; width: auto; margin: 0 0 -6px 98px; text-align: left; font-size: 15px; }
+}

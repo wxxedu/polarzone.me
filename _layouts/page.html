@@ -1,4 +1,4 @@
-{% if page.date %}{% assign root = '../../' %}{% else %}{% assign root = '../' %}{% endif %}<!DOCTYPE html>
+{% if page.date or page.deep %}{% assign root = '../../' %}{% else %}{% assign root = '../' %}{% endif %}<!DOCTYPE html>
 <html lang="zh-Hans">
 <head>
 <meta charset="utf-8">

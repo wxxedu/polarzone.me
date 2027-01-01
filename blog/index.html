@@ -5,6 +5,7 @@ part: blog
 ---
 <main class="sky">
 <h1>文章</h1>
+<nav class="views" aria-label="视图"><a href="./" aria-current="page">星球</a><a href="timeline/">时间线</a></nav>
 <ul class="planets">
 {% for post in site.posts %}<li><a href="{{ post.slug }}/">{% include planet.html kind=post.planet %}<b>{{ post.title | escape }}</b></a><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%Y.%-m.%-d' }}</time></li>
 {% endfor %}</ul>

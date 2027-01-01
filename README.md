@@ -1,6 +1,6 @@
 # polarzone.me
 
-个人网站。首页是小王子（`index.html`），天上的两颗小行星通向文章（`/blog/`）和作品（`/works/`）。推到 `main` 后由 GitHub Pages（自带的 Jekyll）发布。
+个人网站。首页是小王子（`index.html`），天上的两颗小行星通向文章（`/blog/`，时间线在 `/blog/timeline/`）和作品（`/works/`）。推到 `main` 后由 GitHub Pages（自带的 Jekyll）发布。
 
 写文章：新建 `_posts/年-月-日-英文短名.md`，开头写标题，下面是 Markdown 正文。英文短名就是网址。
 
