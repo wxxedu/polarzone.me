@@ -4,9 +4,9 @@ part: blog
 ---
 <main class="read">
 <header class="cover">
+{% include planet.html kind=page.planet %}
 <h1>{{ page.title | escape }}</h1>
 <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%Y 年 %-m 月 %-d 日' }}</time>
-<svg class="thing" viewBox="40 0 120 84" aria-hidden="true">{% include thing.html kind=page.planet %}</svg>
 </header>
 <article>
 {{ content }}

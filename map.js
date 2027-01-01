@@ -94,7 +94,7 @@
     const i = months.indexOf(at.m), near = (m, cls) => { const b = document.createElement('button'); b.type = 'button'; b.className = cls; b.textContent = `${m.of !== at.y ? m.of.year + ' 年 ' : ''}${m.month} 月`; b.onclick = () => go(m.id); return b; };
     hops.replaceChildren(...(at.m ? [months[i - 1] && near(months[i - 1], 'before'), months[i + 1] && near(months[i + 1], 'after')].filter(Boolean) : []));
     stage.dataset.level = at.level;
-    for (const y of years) { y.button.inert = at.level !== 0; for (const m of y.months) { m.world.inert = at.level !== 1 || at.y !== y; for (const o of m.moons) o.a.inert = at.m !== m; } }
+    for (const y of years) { y.button.inert = at.level !== 0; for (const m of y.months) { m.world.inert = at.level === 0 || at.y !== y || at.m === m; for (const o of m.moons) o.a.inert = at.m !== m; } }
   }
 
   let last = 0;
@@ -126,7 +126,9 @@
         m.el.style.visibility = away ? 'hidden' : ''; for (const o of m.moons) for (const e of o.tails) e.style.visibility = away ? 'hidden' : ''; if (away) continue;
         m.world.style.transform = `translate(${x}px, ${v}px)`; m.body.style.transform = `translate(-50%, -50%) scale(${R / 124})`; // drawn 400 wide, the planet itself 248
         m.name.style.transform = `translate(-50%, ${R * (upright ? 1.02 : 1.3)}px)`; m.name.style.opacity = near * (1 - close);
-        m.el.style.opacity = near ** 2 * lerp(1, upright ? .14 : .4, close * (1 - m.k));
+        m.el.style.opacity = near ** 2 * lerp(1, upright ? .14 : 1, close * (1 - m.k));
+        // Further off is darker, not see-through (but for an upright screen, where a neighbour is behind the heading).
+        const dim = upright ? 1 : Math.round(lerp(1, .5, close * (1 - m.k)) * 50) / 50; if (m.dim !== dim) { m.dim = dim; m.el.style.setProperty('--light', dim); }
         const rx = lerp(R * 1.75, upright ? W * (low() ? .3 : .25) : Math.min(W * .3, 400), k), ry = lerp(R * .5, upright ? tall() : clamp(box.h * .33, R + 34, 190), k), tilt = lerp(-.28, upright ? 0 : -.1, k), c = Math.cos(tilt), s = Math.sin(tilt);
         const n = m.moons.length, flat = !upright;
         // Each moon has one place on its orbit, near or far, and only the orbit grows and shrinks: nothing is rearranged on the
@@ -134,12 +136,14 @@
         const held = drag?.moved || m.el.matches(':has(.moon:hover, .moon:focus-visible)'); m.pace = lerp(m.pace ?? 1, still.matches || held ? 0 : 1, .06);
         m.spin += dt * .1 * m.pace * (n === 1 && flat ? 1 + 1.6 * Math.max(0, -Math.sin(m.spin + .12)) : 1);
         m.moons.forEach((o, i) => {
-          const t = m.spin + (upright ? (n === 1 ? 1.35 : -1.9 + i * 2 * Math.PI / n) : (n === 1 ? .12 : Math.PI + .12 + i * 2 * Math.PI / n)), ex = Math.cos(t) * rx, ey = Math.sin(t) * ry, size = lerp(y.R * cam.s * .95 * o.grow, upright ? 104 * Math.min(o.grow, 1.2) : Math.min(168, H * .2) * o.grow, k);
+          const t = m.spin + (upright ? (n === 1 ? 1.35 : -1.9 + i * 2 * Math.PI / n) : (n === 1 ? .12 : Math.PI + .12 + i * 2 * Math.PI / n)), size = lerp(y.R * cam.s * .95 * o.grow, upright ? 104 * Math.min(o.grow, 1.2) : Math.min(168, H * .2) * o.grow, k);
+          // The near half of the orbit is flatter where the window ends, so that the name below the moon stays in it.
+          const low = flat ? lerp(ry, clamp(H - 88 - size * .47 - v, 40, ry), k) : ry, deep = (q) => Math.sin(q) * (Math.sin(q) > 0 ? low : ry), ex = Math.cos(t) * rx, ey = deep(t);
           o.a.style.transform = `translate(${x + ex * c - ey * s}px, ${v + ex * s + ey * c}px)`; o.a.style.zIndex = Math.sin(t) < 0 && (flat || k < .5) ? 1 : 4;
-          const at = (q) => [x + Math.cos(q) * rx * c - Math.sin(q) * ry * s, v + Math.cos(q) * rx * s + Math.sin(q) * ry * c], d = ['', ''], long = lerp(1.5, 1, k); let side = -1;
+          const at = (q) => [x + Math.cos(q) * rx * c - deep(q) * s, v + Math.cos(q) * rx * s + deep(q) * c], d = ['', ''], long = lerp(1.5, 1, k); let side = -1;
           for (let q = 0; q <= 24; q++) { const w = t - long * q / 24, now = Math.sin(w) < 0 && (flat || k < .5) ? 0 : 1, [px, py] = at(w), p = `${px.toFixed(1)} ${py.toFixed(1)}`; if (side >= 0) d[side] += `L${p}`; if (now !== side) d[now] += `M${p}`; side = now; }
           const [hx, hy] = at(t), [tx, ty] = at(t - long); o.fade.setAttribute('x1', hx); o.fade.setAttribute('y1', hy); o.fade.setAttribute('x2', tx); o.fade.setAttribute('y2', ty);
-          o.tails.forEach((e, z) => { e.setAttribute('d', d[z]); e.style.opacity = m.el.style.opacity; e.style.strokeWidth = lerp(2, 2.6, k); });
+          o.tails.forEach((e, z) => { e.setAttribute('d', d[z]); e.style.opacity = m.el.style.opacity * m.dim; e.style.strokeWidth = lerp(2, 2.6, k); });
           o.body.style.transform = `translate(-50%, -50%) scale(${size / 200})`; o.label.style.transform = `translate(-50%, ${size * .47}px)`; // a name is not read through the planet
           const hidden = flat && Math.sin(t) < 0 ? clamp((R + 50 - Math.abs(ex)) / 60, 0, 1) : 0; o.label.style.opacity = clamp(k * 2 - 1, 0, 1) * (1 - hidden);
         });
@@ -155,7 +159,9 @@
     const X = (x) => W / 2 + (x - cam.x) * cam.s, Y = (y) => cam.c + (y - cam.y) * cam.s, nearest = (list, x, y) => list.map((v) => [Math.hypot(X(x(v)) - px, Y(y(v)) - py), v]).sort((a, b) => a[0] - b[0])[0][1];
     if (at.level === 0) go(nearest(years, (v) => v.ox + W / 2, (v) => v.oy + H / 2).year); else if (at.level === 1) go(nearest(at.y.months, (v) => v.x, (v) => v.y).id);
   }
-  stage.addEventListener('click', (e) => { if (!e.target.closest('button, a')) out(); });
+  // A neighbour, its moons and the light around it lead to it; the empty sky leads out.
+  stage.addEventListener('click', (e) => { if (e.target.closest('button, a')) return; const far = (m) => Math.hypot(W / 2 + (m.x - cam.x) * cam.s - e.clientX, cam.c + (m.y - cam.y) * cam.s - e.clientY) / (m.R * cam.s);
+    const m = at.y && at.y.months.map((m) => [far(m), m]).sort((a, b) => a[0] - b[0])[0]; if (m && m[1] === at.m && m[0] < 1.2) return; if (m && m[1] !== at.m && m[0] < 2.1) go(m[1].id); else out(); });
   addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape') out(); const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key], m = step && at.m && months[months.indexOf(at.m) + step]; if (m) go(m.id); });
   // Dragged, the sky follows the hand; let go, it settles on the month (or the year) it was sent towards.
   stage.addEventListener('dragstart', (e) => e.preventDefault());
@@ -168,7 +174,9 @@
     if (!drag || (e && e.pointerId !== drag.id)) return; const d = drag; drag = null; if (!d.moved) return;
     stage.classList.remove('dragged'); stage.addEventListener('click', stop, { capture: true }); setTimeout(() => stage.removeEventListener('click', stop, { capture: true }), 50);
     const idle = e && e.timeStamp - d.when > 90, moved = { x: cam.x - d.from.x, y: cam.y - d.from.y }, gone = { x: moved.x - (idle ? 0 : d.vx * 120 / cam.s), y: moved.y - (idle ? 0 : d.vy * 120 / cam.s) }, here = view(at);
-    let best = at.id, most = .25, least = 0; const all = at.level === 2 ? at.y.months.map((m) => m.id) : years.map((y) => y.year), i = all.indexOf(at.id); for (const o of [all[i - 1], all[i + 1]]) { if (!o) continue; const v = view(find(o)), x = v.x - here.x, y = v.y - here.y, part = (gone.x * x + gone.y * y) / (x * x + y * y); if (part > most) { most = part; least = Math.hypot(x, y); best = o; } }
+    // On an upright screen the months go down, swaying left and right: a sideways sweep there turns to the next or the last, wherever it is.
+    const sweep = upright && at.level === 2 && Math.abs(gone.x) > Math.abs(gone.y);
+    let best = at.id, most = .25, least = 0; const all = at.level === 2 ? at.y.months.map((m) => m.id) : years.map((y) => y.year), i = all.indexOf(at.id); for (const o of [all[i - 1], all[i + 1]]) { if (!o) continue; const v = view(find(o)), x = v.x - here.x, y = v.y - here.y, part = sweep ? gone.x * cam.s / W * (o === all[i + 1] ? 1 : -1) : (gone.x * x + gone.y * y) / (x * x + y * y); if (part > most) { most = part; least = Math.hypot(x, y); best = o; } }
     // A throw goes one month; further only if the hand itself went further.
     if (best !== at.id) { const near = (o) => { const v = view(find(o)); return Math.hypot(v.x - here.x - moved.x, v.y - here.y - moved.y); }; for (const m of at.level === 2 ? at.y.months : []) if (near(m.id) < near(best) && Math.hypot(moved.x, moved.y) > least * 1.4) best = m.id; }
     go(best, { glide: true });
@@ -184,5 +192,5 @@
   addEventListener('popstate', () => go(location.hash.slice(1), { push: false }));
   addEventListener('resize', () => { layout(); flight = null; go(at.id, { push: false, now: true }); });
   layout(); go(location.hash.slice(1), { push: false, now: true }); document.fonts?.ready.then(() => { layout(); if (!flight) go(at.id, { push: false, now: true }); });
-  requestAnimationFrame(frame);
+  draw(0, 0); requestAnimationFrame(frame); // drawn at once, for a flight that ends here
 })();
