@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Xiuxuan Wang</title>
+<meta name="description" content="在新加坡国立大学 AIDF 做 AI agents。">
+<meta name="theme-color" content="#0e1433">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2L19.5 12.5L30 16L19.5 19.5L16 30L12.5 19.5L2 16L12.5 12.5Z' fill='%23f4c95d'/%3E%3C/svg%3E">
+<style>
+/* A drawing of our own: a child on a very small planet, with a rose. Touch it and the sun goes down once more. */
+html { background: #0e1433; }
+body { margin: 0; color: #f3ecdc; font: 17px/1.75 system-ui, "PingFang SC", "Noto Sans SC", sans-serif; }
+.hero { position: relative; height: 100vh; height: 100svh; min-height: 480px; overflow: hidden; }
+.who { position: absolute; z-index: 1; pointer-events: none; top: 9%; left: 24px; right: 24px; text-align: center; text-shadow: 0 1px 14px #0e1433; }
+h1 { margin: 0; font: 500 clamp(34px, 4.2vw, 60px)/1.15 "Iowan Old Style", Palatino, Georgia, serif; }
+.who p { margin: 12px 0 0; }
+.hero::after { content: ""; position: absolute; inset: auto 0 0; height: 22%; background: linear-gradient(#0e143300, #0e1433); pointer-events: none; }
+/* No stars behind the name. */
+#stars { --at: 50% calc(9% + 48px); --size: max(190px, 17vw) 90px; -webkit-mask: radial-gradient(ellipse var(--size) at var(--at), transparent 80%, #000); mask: radial-gradient(ellipse var(--size) at var(--at), transparent 80%, #000); }
+@media (min-aspect-ratio: 3/2) { #stars { --at: 19vw calc(36% + 70px); --size: 17vw 120px; } .who { top: 36%; left: 8vw; right: auto; width: 25vw; text-align: left; } }
+main { position: relative; max-width: 640px; margin: 0 auto; padding: 72px 24px 96px; }
+h2 { margin: 0 0 12px; font-size: 15px; font-weight: 500; color: #b9b3d6; }
+section + section { margin-top: 56px; }
+main p { margin: 4px 0 0; }
+main a { color: #f4c95d; text-underline-offset: 4px; }
+main a:focus-visible { outline: 2px solid #f4c95d; outline-offset: 4px; border-radius: 2px; }
+.name { font-size: 21px; }
+#scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; border: 0; padding: 0; background: none; touch-action: manipulation; }
+#scene:focus-visible { outline: 2px solid #f4c95d; outline-offset: -6px; }
+.sky { position: absolute; inset: 0; background: linear-gradient(#0b1030 0, #1a2358 48%, #3d3f7c 78%, #6b5a92 100%); }
+.dusk { opacity: 0; background: linear-gradient(#2b2a63 0, #7c4a80 34%, #e0785f 62%, #f7b267 82%, #fbdc9a 100%); }
+svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.world { overflow: visible; }
+/* Upright screens: closer, or the planet would be a marble. */
+@media (max-aspect-ratio: 3/4) { .world { left: -32.5%; width: 165%; } }
+.star { animation: twinkle var(--s) ease-in-out infinite; animation-delay: var(--d); }
+.float { animation: float 9s ease-in-out infinite; }
+.sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 6s ease-in-out infinite; }
+.puff { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: puff 7s ease-out infinite; animation-delay: var(--d); }
+.shoot { opacity: 0; animation: shoot 17s linear infinite 5s; }
+#sun { opacity: 0; }
+.set .dusk { animation: dusk 14s ease-in-out; } .set #sun { animation: sun 14s cubic-bezier(.3, 0, .6, 1); } .set #stars { animation: hide 14s ease-in-out; }
+@keyframes twinkle { 50% { opacity: .25; } }
+@keyframes float { 50% { transform: translateY(-10px); } }
+@keyframes sway { 0%, 100% { transform: rotate(-2.5deg); } 50% { transform: rotate(3.5deg); } }
+@keyframes puff { 0% { opacity: 0; transform: translateY(0) scale(.4); } 20% { opacity: .55; } 100% { opacity: 0; transform: translate(14px, -62px) scale(1.7); } }
+@keyframes shoot { 0% { opacity: 0; transform: translate(0, 0); } .6% { opacity: 1; } 4% { opacity: 0; transform: translate(-330px, 150px); } 100% { opacity: 0; transform: translate(-330px, 150px); } }
+@keyframes dusk { 0%, 100% { opacity: 0; } 30%, 62% { opacity: 1; } }
+@keyframes hide { 0%, 100% { opacity: 1; } 28%, 64% { opacity: .12; } }
+@keyframes sun { 0% { opacity: 0; transform: translateY(-160px); } 18% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(420px); } }
+@media (prefers-reduced-motion: reduce) { .star, .float, .sway, .puff, .shoot { animation: none; } }
+</style>
+</head>
+<body>
+<header class="hero">
+<div class="who"><h1>Xiuxuan Wang</h1><p>在 NUS AIDF 做 AI agents</p></div>
+<button id="scene" aria-label="小王子坐在他的小行星上看星星。点一下，再看一次日落">
+<span class="sky"></span><span class="sky dusk"></span>
+<svg id="stars" aria-hidden="true"></svg>
+<svg viewBox="0 0 1000 1000" preserveAspectRatio="xMidYMid meet" aria-hidden="true" class="world">
+  <defs>
+    <radialGradient id="ground" cx=".36" cy=".22" r=".85"><stop offset="0" stop-color="#f3d9a0"/><stop offset=".42" stop-color="#d6a56b"/><stop offset=".78" stop-color="#8a5f63"/><stop offset="1" stop-color="#4a3b5e"/></radialGradient>
+    <radialGradient id="glow"><stop offset=".62" stop-color="#ffe2a8" stop-opacity=".28"/><stop offset="1" stop-color="#ffe2a8" stop-opacity="0"/></radialGradient>
+    <radialGradient id="sunfill"><stop offset="0" stop-color="#fff4cf"/><stop offset=".3" stop-color="#ffd27a"/><stop offset=".36" stop-color="#ffb765" stop-opacity=".5"/><stop offset="1" stop-color="#ff9d5c" stop-opacity="0"/></radialGradient>
+    <linearGradient id="coat" x1="0" x2="1"><stop offset="0" stop-color="#7fb8a4"/><stop offset=".55" stop-color="#4f8f86"/><stop offset="1" stop-color="#2f6069"/></linearGradient>
+    <radialGradient id="hair" cx=".38" cy=".25" r=".85"><stop offset="0" stop-color="#ffe9a3"/><stop offset=".55" stop-color="#f4c95d"/><stop offset="1" stop-color="#c98a37"/></radialGradient>
+    <linearGradient id="scarf" x1="0" x2="1"><stop offset="0" stop-color="#f7b23e"/><stop offset="1" stop-color="#f9d27a"/></linearGradient>
+    <radialGradient id="petal" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#ff8f8f"/><stop offset=".6" stop-color="#d93a4e"/><stop offset="1" stop-color="#94203f"/></radialGradient>
+    <clipPath id="disc"><circle cx="500" cy="720" r="190"/></clipPath>
+  </defs>
+  <path class="shoot" d="M820 130L930 80" stroke="#fff6dc" stroke-width="2.5" stroke-linecap="round"/>
+  <circle id="sun" cx="690" cy="430" r="210" fill="url(#sunfill)"/>
+  <g class="float">
+    <circle cx="500" cy="720" r="290" fill="url(#glow)"/>
+    <!-- what stands on the far side of the edge: two small volcanoes and some grass -->
+    <g transform="rotate(48 500 720)"><circle class="puff" cx="500" cy="486" r="9" fill="#e8dff0"/><circle class="puff" style="--d:2.3s" cx="500" cy="486" r="8" fill="#e8dff0"/><circle class="puff" style="--d:4.6s" cx="500" cy="486" r="10" fill="#e8dff0"/>
+      <path d="M462 538Q482 520 487 494Q500 488 513 494Q518 520 538 538Z" fill="#9a6a62"/><path d="M500 490Q508 490 513 494Q518 520 538 538H505Q510 515 500 490Z" fill="#6e4a5c"/><ellipse cx="500" cy="494" rx="13" ry="4.5" fill="#ff9d5c"/></g>
+    <g transform="rotate(-72 500 720)"><path d="M474 536Q488 524 491 508Q500 504 509 508Q512 524 526 536Z" fill="#b88067"/><ellipse cx="500" cy="508" rx="9" ry="3" fill="#5c3d52"/></g>
+    <g fill="none" stroke="#7d9b6a" stroke-width="3.5" stroke-linecap="round"><path transform="rotate(24 500 720)" d="M490 533Q488 520 481 514M496 533Q497 518 496 510M502 533Q505 520 512 515"/><path transform="rotate(-48 500 720)" d="M492 533Q490 522 484 517M498 533Q499 520 500 513M504 533Q508 522 514 519"/></g>
+    <circle cx="500" cy="720" r="190" fill="url(#ground)"/>
+    <g clip-path="url(#disc)"><g fill="#6d4a58" opacity=".35"><ellipse cx="420" cy="680" rx="34" ry="22"/><ellipse cx="560" cy="770" rx="44" ry="30"/><ellipse cx="455" cy="820" rx="24" ry="15"/><ellipse cx="605" cy="655" rx="20" ry="15"/><ellipse cx="365" cy="765" rx="16" ry="13"/></g>
+      <g fill="#ffe9bd" opacity=".3"><path d="M387 686a34 22 0 0 0 66 2a34 18 0 0 1-66-2ZM517 778a44 30 0 0 0 86 1a44 25 0 0 1-86-1ZM432 825a24 15 0 0 0 46 0a24 12 0 0 1-46 0Z"/></g>
+      <path d="M310 700Q300 900 500 915Q700 900 692 690Q670 860 500 868Q340 860 310 700Z" fill="#2c2550" opacity=".22"/></g>
+    <!-- the rose -->
+    <g class="sway"><path d="M397 560Q402 520 393 478" fill="none" stroke="#5f8f5a" stroke-width="5" stroke-linecap="round"/><path d="M399 530Q378 528 370 510Q392 508 399 530ZM400 512Q416 506 424 490Q404 490 400 512Z" fill="#6fa565"/><path d="M400 541l6 -3M398 502l-6 -3" stroke="#5f8f5a" stroke-width="3" stroke-linecap="round"/>
+      <path d="M380 481Q393 492 406 480L400 470H385Z" fill="#5f8f5a"/><path d="M370 458Q368 436 384 440Q393 428 404 440Q419 437 416 458Q413 482 393 483Q373 482 370 458Z" fill="url(#petal)"/><path d="M383 455Q384 443 394 444Q405 446 402 457Q398 465 391 460Q388 455 394 453M372 458Q380 474 394 473Q408 473 414 457" fill="none" stroke="#7d1836" stroke-width="2.2" stroke-linecap="round" opacity=".75"/></g>
+    <!-- the child, from behind, looking at the sky -->
+    <path id="tail2" fill="#d98a2b"/>
+    <path d="M462 548Q446 560 430 556Q424 548 434 543Q450 538 462 526ZM548 548Q564 560 580 556Q586 548 576 543Q560 538 548 526Z" fill="#3b4a6b"/>
+    <path d="M480 428Q462 436 456 470Q450 512 444 543Q474 562 505 561Q538 562 566 543Q560 508 554 470Q548 436 530 428Z" fill="url(#coat)"/>
+    <path d="M466 448Q440 478 431 520Q430 532 440 533Q449 533 452 522Q458 496 474 478ZM544 448Q570 478 579 520Q580 532 570 533Q561 533 558 522Q552 496 536 478Z" fill="#5a9a8e"/>
+    <path d="M432 520Q430 534 440 535Q450 534 452 521ZM578 520Q580 534 570 535Q560 534 558 521Z" fill="#f2c7a0"/>
+    <path d="M505 452V556M484 512Q505 520 527 512" fill="none" stroke="#2f6069" stroke-width="2.5" stroke-linecap="round" opacity=".7"/>
+    <path d="M492 404H518V432H492Z" fill="#e3b08a"/>
+    <ellipse cx="465" cy="392" rx="7" ry="10" fill="#f2c7a0"/><ellipse cx="545" cy="392" rx="7" ry="10" fill="#dca681"/>
+    <path d="M505 336Q512 322 524 322Q520 330 523 337Q538 334 548 344Q540 345 541 351Q554 358 555 374Q550 370 547 373Q552 392 543 408Q541 402 537 402Q532 418 518 424Q518 417 513 417Q505 428 493 422Q495 416 490 414Q478 416 470 404Q475 403 474 398Q460 390 459 372Q464 374 466 370Q462 354 474 344Q476 350 481 347Q489 332 505 336Z" fill="url(#hair)"/>
+    <path d="M498 346Q482 356 480 378M512 344Q530 354 531 376M505 352Q502 376 508 400M490 392Q493 404 499 408M523 390Q521 402 516 407" fill="none" stroke="#b97a2c" stroke-width="2.2" stroke-linecap="round" opacity=".55"/>
+    <path id="tail1" fill="url(#scarf)"/>
+    <path d="M476 426Q505 412 535 426Q542 436 535 445Q505 458 476 445Q469 436 476 426Z" fill="#f7b23e"/><path d="M479 437Q505 448 533 436" fill="none" stroke="#c97a1e" stroke-width="2.5" stroke-linecap="round" opacity=".6"/>
+  </g>
+</svg>
+</button>
+</header>
+<main>
+<section>
+<h2>项目</h2>
+<a class="name" href="https://games.polarzone.me">血染钟楼</a>
+<p>和朋友们一起玩的线上版。</p>
+</section>
+<section>
+<h2>联系</h2>
+<a class="name" href="https://github.com/wxxedu">GitHub</a>
+</section>
+</main>
+<script>
+const scene = document.getElementById('scene'), $ = (id) => document.getElementById(id);
+let seed = 12; const roll = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+let stars = '';
+for (let i = 0; i < 130; i++) { const big = i % 11 === 0, x = (roll() * 100).toFixed(1), y = (roll() * 100).toFixed(1), t = `class="star" style="--s:${(3 + roll() * 6).toFixed(1)}s;--d:-${(roll() * 9).toFixed(1)}s"`;
+  stars += big ? `<svg x="${x}%" y="${y}%" width="1" height="1" overflow="visible"><path ${t} d="M0 -8Q1 -1 8 0Q1 1 0 8Q-1 1 -8 0Q-1 -1 0 -8Z" fill="#ffe9a8" transform="scale(${(0.6 + roll() * 0.7).toFixed(2)})"/></svg>` : `<circle ${t} cx="${x}%" cy="${y}%" r="${(0.6 + roll() * 1.1).toFixed(2)}" fill="#fff6dc"/>`; }
+$('stars').innerHTML = stars;
+
+// The scarf: a ribbon in the wind, its wave growing towards the end.
+function ribbon(t, x0, y0, len, w, rise, phase) {
+  const up = [], down = [];
+  for (let i = 0; i <= 14; i++) { const k = i / 14, x = x0 + len * k, y = y0 - rise * k + Math.sin(k * 6.5 - t * 2.2 + phase) * 20 * k + Math.sin(k * 3 - t * 1.1) * 8 * k, h = w * (1 - 0.15 * k) / 2 + Math.sin(k * 9 - t * 2.2) * 1.5;
+    up.push(`${x.toFixed(1)} ${(y - h).toFixed(1)}`); down.unshift(`${x.toFixed(1)} ${(y + h).toFixed(1)}`); }
+  return `M${up.join('L')}L${down.join('L')}Z`;
+}
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+function wind(ms) { const t = ms / 1000; $('tail1').setAttribute('d', ribbon(t, 522, 438, 190, 21, 34, 0)); $('tail2').setAttribute('d', ribbon(t, 522, 442, 150, 19, 4, 1.3)); if (!still.matches) requestAnimationFrame(wind); }
+wind(900);
+
+scene.addEventListener('click', () => { if (scene.classList.contains('set')) return; scene.classList.add('set'); setTimeout(() => scene.classList.remove('set'), 14000); });
+</script>
+</body>
+</html>
