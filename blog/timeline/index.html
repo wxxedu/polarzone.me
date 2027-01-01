@@ -6,7 +6,7 @@ deep: true
 ---
 <main class="sky">
 <h1>文章</h1>
-<nav class="views" aria-label="视图"><a href="../">星球</a><a href="./" aria-current="page">时间线</a></nav>
+<nav class="views" aria-label="视图"><a href="../">星图</a><a href="./" aria-current="page">时间线</a></nav>
 <ol class="line">
 {% assign year = '' %}{% assign after = nil %}{% for post in site.posts %}{% assign y = post.date | date: '%Y' %}{% assign day = post.date | date: '%s' | divided_by: 86400 %}{% comment %}The further apart two posts, the longer the way between them.{% endcomment %}{% assign gap = 0 %}{% if after %}{% assign gap = after | minus: day | times: 2 | at_most: 160 %}{% endif %}{% assign after = day %}
 {% if y != year %}<li class="year">{{ y }}</li>{% assign year = y %}{% endif %}

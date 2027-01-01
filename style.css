@@ -75,3 +75,35 @@ blockquote p { margin: 0; }
   .line li { display: block; margin-top: 18px; } .line .year { display: flex; width: 84px; margin: 0; }
   .line time { display: block; width: auto; margin: 0 0 -6px 98px; text-align: left; font-size: 15px; }
 }
+
+/* The sky of posts (map.js). Without a script: a plain list of months and their posts. */
+.map button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.map button:focus-visible { outline: 2px solid #f4c95d; outline-offset: 4px; border-radius: 8px; }
+.month .body { width: 150px; } .month .moon { display: inline-block; width: 170px; margin: 12px; } .moon span, .moon b { display: block; }
+.moon b { font-size: 21px; line-height: 1.4; } .moon time { color: #d8d3ee; font-size: 16px; line-height: 1.5; } .galaxy { font-size: 32px; } .galaxy small { display: block; font-size: 17px; color: #d8d3ee; }
+.mapped, .mapped body { height: 100%; overflow: hidden; } .mapped body { min-height: 0; background: linear-gradient(#0b1030, #1a2358 48%, #3d3f7c 78%, #6b5a92); }
+.mapped .top, .mapped .crumbs, .mapped .views, .hops { position: relative; z-index: 10; }
+.mapped .top, .mapped .crumbs, .mapped .views { pointer-events: none; } .mapped .top > *, .crumbs > *, .mapped .views > * { pointer-events: auto; }
+.mapped .map { padding-bottom: 0; }
+.crumbs { display: flex; justify-content: center; align-items: baseline; gap: .5em; min-height: 1.3em; }
+.crumbs > button { font-size: .56em; color: #c5c0e6; padding: 4px 2px; } .crumbs > button:hover { color: #f4c95d; }
+.crumbs > :not(:last-child)::after { content: "·"; margin-left: .6em; color: #c5c0e6; }
+.mapped .stage { position: fixed; inset: 0; overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+.mapped .stage[data-level="1"], .mapped .stage[data-level="2"] { cursor: zoom-out; }
+.stars { display: none; } .mapped .stars { display: block; position: absolute; inset: -500px -1100px; background: url(stars.svg); opacity: .8; }
+.paths { display: none; } .mapped .paths { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .mapped .front { z-index: 3; }
+.paths path { fill: none; } .hop path { stroke: #f4c95d; stroke-width: 3; stroke-linecap: round; stroke-dasharray: .1 9; } .hop circle { fill: #a79bc4; } .ring { stroke: #fff1cf; stroke-width: 1.2; }
+.mapped .galaxy, .mapped .world, .mapped .moon { position: absolute; left: 0; top: 0; width: 0; height: 0; margin: 0; white-space: nowrap; }
+.mapped .world { z-index: 2; } .mapped .month { position: static; }
+.mapped .month .body { position: absolute; left: 0; top: 0; width: 400px; height: 400px; clip-path: circle(50%); }
+.mapped .moon .planet { position: absolute; left: 0; top: 0; width: 200px; height: 200px; transition: none; }
+.mapped .world b { position: absolute; left: 0; top: 0; font-size: 21px; line-height: 1.5; text-shadow: 0 0 8px #0e1433; }
+.mapped .world:hover b { color: #f4c95d; } .mapped .world:hover .body, .mapped .moon:hover .planet { filter: brightness(1.12); }
+.mapped .moon span { position: absolute; left: 0; top: 0; text-align: center; text-shadow: 0 0 8px #0e1433; } .mapped .moon:hover b { color: #f4c95d; }
+.mapped .spiral { position: absolute; left: 0; top: 0; width: 800px; height: 400px; }
+.mapped .galaxy { color: rgb(255 241 207 / var(--said)); } .mapped .galaxy small { color: rgb(216 211 238 / var(--said)); }
+.mapped .galaxy { display: block; line-height: 1.4; } .mapped .galaxy small { position: absolute; transform: translate(-50%, calc(var(--under) + 44px)); }
+.hops { position: fixed; inset: auto 0 max(22px, env(safe-area-inset-bottom)); display: flex; justify-content: center; gap: 56px; pointer-events: none; }
+.hops button { pointer-events: auto; padding: 8px 6px; font-size: 19px; color: #f4e6c8; } .hops button:hover { color: #f4c95d; } .hops .before::before { content: "←"; margin-right: .5em; } .hops .after::after { content: "→"; margin-left: .5em; }
+.mapped .galaxy b { position: absolute; transform: translate(-50%, var(--under)); }
+.map .galaxy b { font-size: 34px; } .map .galaxy small { font-size: 18px; }
