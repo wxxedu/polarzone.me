@@ -43,9 +43,8 @@ blockquote p { margin: 0; }
 .puff { opacity: 0; transform-box: fill-box; transform-origin: 50% 50%; animation: puff 7s ease-out infinite; animation-delay: var(--d); }
 @keyframes puff { 0% { opacity: 0; transform: translateY(0) scale(.4); } 20% { opacity: .55; } 100% { opacity: 0; transform: translate(8px, -36px) scale(1.7); } }
 @media (min-width: 641px) {
-  .sky:has(.works) { max-width: 1120px; }
-  .planets.works { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 48px 28px; }
-  .planets.works li:nth-child(n) { translate: none; } .planets.works li:nth-child(even) { translate: 0 64px; }
+  .planets.works { display: flex; flex-wrap: wrap; justify-content: center; gap: 40px 3%; } .planets.works li { width: 31%; }
+  .planets.works li:nth-child(n) { translate: none; } .planets.works li:nth-child(3n + 2) { translate: 0 56px; }
 }
 @media (max-width: 640px) {
   .planets { grid-template-columns: 1fr 1fr; gap: 26px 16px; }
