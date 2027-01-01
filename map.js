@@ -9,11 +9,15 @@
   const svg = (parent, tag, set = {}) => { const e = document.createElementNS('http://www.w3.org/2000/svg', tag); for (const k in set) e.setAttribute(k, set[k]); parent.append(e); return e; };
 
   const years = $$('section', stage).map((el) => ({ el, year: el.dataset.year, button: $('.galaxy', el), months: $$('.month', el).map((m) => ({ el: m, month: +m.dataset.month, world: $('.world', m), body: $('.body', m), name: $('.world b', m),
-    k: 0, moons: $$('.moon', m).map((a, i) => ({ a, words: +a.style.getPropertyValue('--words'), body: $('svg', a), label: $('span', a), free: i * 2.6 + +m.dataset.month })) })) }));
+    k: 0, moons: $$('.moon', m).map((a, i) => ({ a, words: +a.style.getPropertyValue('--words'), body: $('svg', a), label: $('span', a), turn: i })) })) }));
   const months = years.flatMap((y) => y.months.map((m) => Object.assign(m, { of: y, id: `${y.year}-${m.month}` })));
   // The longer the post, the larger its moon, and a month's planet by all that was written in it: the area goes with the words.
   const grown = (words, usual, least, most) => clamp(Math.sqrt(words / usual), least, most);
   for (const m of months) { m.grow = grown(m.moons.reduce((n, o) => n + o.words, 0), 2400, .6, 1.2); for (const o of m.moons) o.grow = grown(o.words, 1500, .62, 1.35); }
+  // Where the moons had got to, kept while this tab is open, so that coming back from a post finds them there.
+  let kept = {}; try { kept = JSON.parse(sessionStorage.getItem('moons')) || {}; } catch {}
+  for (const m of months) m.spin = kept[m.id] ?? Math.sin(m.month * 2.4) * .45;
+  addEventListener('pagehide', () => { try { sessionStorage.setItem('moons', JSON.stringify(Object.fromEntries(months.map((m) => [m.id, m.spin])))); } catch {} });
   for (const y of years) { drawGalaxy(y); y.path = svg(back, 'g', { class: 'hop' }); }
   // No orbits are drawn: each moon leaves a short light behind it, part of which may pass behind the planet.
   months.forEach((m, i) => m.moons.forEach((o, j) => { const id = `tail${i}-${j}`; o.fade = svg(back, 'linearGradient', { id, gradientUnits: 'userSpaceOnUse' });
@@ -125,14 +129,12 @@
         m.el.style.opacity = near ** 2 * lerp(1, upright ? .14 : .4, close * (1 - m.k));
         const rx = lerp(R * 1.75, upright ? W * (low() ? .3 : .25) : Math.min(W * .3, 400), k), ry = lerp(R * .5, upright ? tall() : clamp(box.h * .33, R + 34, 190), k), tilt = lerp(-.28, upright ? 0 : -.1, k), c = Math.cos(tilt), s = Math.sin(tilt);
         const n = m.moons.length, flat = !upright;
-        // They wait while one is pointed at, and hurry a little when behind the planet.
-        const held = drag?.moved || m.el.matches(':has(.moon:hover, .moon:focus-visible)'); m.pace = lerp(m.pace || 0, still.matches || held || k < .99 ? 0 : 1, .06);
-        if (k === 0) m.spin = 0; m.spin = (m.spin || 0) + dt * .1 * m.pace * (n === 1 && flat ? 1 + 1.6 * Math.max(0, -Math.sin(m.spin + .12)) : 1);
+        // Each moon has one place on its orbit, near or far, and only the orbit grows and shrinks: nothing is rearranged on the
+        // way in, out or across. They wait while one is pointed at; a lone one hurries a little when behind its planet.
+        const held = drag?.moved || m.el.matches(':has(.moon:hover, .moon:focus-visible)'); m.pace = lerp(m.pace ?? 1, still.matches || held ? 0 : 1, .06);
+        m.spin += dt * .1 * m.pace * (n === 1 && flat ? 1 + 1.6 * Math.max(0, -Math.sin(m.spin + .12)) : 1);
         m.moons.forEach((o, i) => {
-          if (!still.matches) o.free += dt * .3 * (1 - k);
-          // Near, each moon has a place of its own, so that its name can be read and touched.
-          const place = (upright && !low() ? (n === 1 ? 1.35 : -1.9 + i * 2 * Math.PI / n) : (n === 1 ? .12 : Math.PI + .12 + i * 2 * Math.PI / n)) + m.spin;
-          const turn = Math.atan2(Math.sin(place - o.free), Math.cos(place - o.free)), t = o.free + turn * k, ex = Math.cos(t) * rx, ey = Math.sin(t) * ry, size = lerp(y.R * cam.s * .95 * o.grow, upright ? 104 * Math.min(o.grow, 1.2) : Math.min(168, H * .2) * o.grow, k);
+          const t = m.spin + (upright ? (n === 1 ? 1.35 : -1.9 + i * 2 * Math.PI / n) : (n === 1 ? .12 : Math.PI + .12 + i * 2 * Math.PI / n)), ex = Math.cos(t) * rx, ey = Math.sin(t) * ry, size = lerp(y.R * cam.s * .95 * o.grow, upright ? 104 * Math.min(o.grow, 1.2) : Math.min(168, H * .2) * o.grow, k);
           o.a.style.transform = `translate(${x + ex * c - ey * s}px, ${v + ex * s + ey * c}px)`; o.a.style.zIndex = Math.sin(t) < 0 && (flat || k < .5) ? 1 : 4;
           const at = (q) => [x + Math.cos(q) * rx * c - Math.sin(q) * ry * s, v + Math.cos(q) * rx * s + Math.sin(q) * ry * c], d = ['', ''], long = lerp(1.5, 1, k); let side = -1;
           for (let q = 0; q <= 24; q++) { const w = t - long * q / 24, now = Math.sin(w) < 0 && (flat || k < .5) ? 0 : 1, [px, py] = at(w), p = `${px.toFixed(1)} ${py.toFixed(1)}`; if (side >= 0) d[side] += `L${p}`; if (now !== side) d[now] += `M${p}`; side = now; }
