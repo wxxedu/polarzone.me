@@ -93,7 +93,7 @@ blockquote p { margin: 0; }
 .mapped .stage[data-level="1"], .mapped .stage[data-level="2"] { cursor: zoom-out; }
 .stars { display: none; } .mapped .stars { display: block; position: absolute; inset: -500px -1100px; background: url(stars.svg); opacity: .8; }
 .paths { display: none; } .mapped .paths { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; } .mapped .front { z-index: 3; }
-.paths path { fill: none; } .hop path { stroke: #f4c95d; stroke-width: 3; stroke-linecap: round; stroke-dasharray: .1 9; } .hop circle { fill: #a79bc4; } .ring { stroke: #fff1cf; stroke-width: 1.2; }
+.paths path { fill: none; } .haze { opacity: .07; } .glow { opacity: .13; } .thread { opacity: .8; } .hop .quiet { fill: #f0e2c0; opacity: .75; } .spark { fill: #fff6dc; filter: drop-shadow(0 0 5px #ffe08a); } .tail { stroke-linecap: round; stroke-linejoin: round; }
 .mapped .galaxy, .mapped .world, .mapped .moon { position: absolute; left: 0; top: 0; width: 0; height: 0; margin: 0; white-space: nowrap; }
 .mapped .world { z-index: 2; } .mapped .month { position: static; }
 .mapped .month .body { position: absolute; left: 0; top: 0; width: 400px; height: 400px; clip-path: circle(50%); }

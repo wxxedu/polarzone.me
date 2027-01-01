@@ -15,7 +15,10 @@
   const grown = (words, usual, least, most) => clamp(Math.sqrt(words / usual), least, most);
   for (const m of months) { m.grow = grown(m.moons.reduce((n, o) => n + o.words, 0), 2400, .6, 1.2); for (const o of m.moons) o.grow = grown(o.words, 1500, .62, 1.35); }
   for (const y of years) { drawGalaxy(y); y.path = svg(back, 'g', { class: 'hop' }); }
-  for (const m of months) { m.ringBack = svg(back, 'path', { class: 'ring' }); m.ringFront = svg(front, 'path', { class: 'ring' }); }
+  // No orbits are drawn: each moon leaves a short light behind it, part of which may pass behind the planet.
+  months.forEach((m, i) => m.moons.forEach((o, j) => { const id = `tail${i}-${j}`; o.fade = svg(back, 'linearGradient', { id, gradientUnits: 'userSpaceOnUse' });
+    svg(o.fade, 'stop', { offset: 0, 'stop-color': '#fff1cf', 'stop-opacity': .7 }); svg(o.fade, 'stop', { offset: 1, 'stop-color': '#fff1cf', 'stop-opacity': 0 });
+    o.tails = [back, front].map((e) => svg(e, 'path', { class: 'tail', stroke: `url(#${id})` })); }));
 
   // Two arms of small stars around a bright middle, the same each time for the same year.
   function drawGalaxy(y) {
@@ -42,18 +45,28 @@
         const row = Math.floor(i / cols), c = row % 2 ? cols - 1 - i % cols : i % cols; return { x: x0 + (c + .5) * w / cols, y: box.y + box.h / 2 + (row - (rows - 1) / 2) * high + (i % 2 ? 1 : -1) * high * (rows > 1 ? .09 : .15) }; };
       for (const m of y.months) Object.assign(m, spot(m.month - first));
       for (const m of y.months) { m.x += y.ox; m.y += y.oy; m.R = y.R * m.grow; }
-      // A hop from each month to the next one written in; months without a post are pebbles passed on the way.
-      let d = ''; y.path.replaceChildren();
-      y.months.forEach((m, i) => { const b = y.months[i + 1]; if (!b) return; const far = Math.hypot(b.x - m.x, b.y - m.y), ax = m.x, ay = m.y - m.R * .8, bx = b.x, by = b.y - b.R * .8;
-        d += upright ? `M${m.x} ${m.y}Q${(m.x + b.x) / 2 + (b.x >= m.x ? 1 : -1) * far * .3} ${(m.y + b.y) / 2 - far * .34} ${b.x} ${b.y}` : `M${ax} ${ay}Q${(ax + bx) / 2} ${Math.min(ay, by) - far * .42} ${bx} ${by}`; });
-      svg(y.path, 'path', { d, 'vector-effect': 'non-scaling-stroke' });
-      for (let i = 0; i < n; i++) if (!y.months.some((m) => m.month === first + i)) { const p = spot(i); svg(y.path, 'circle', { cx: p.x + y.ox, cy: p.y + y.oy, r: 5 }); }
+      // One ribbon through the year, as smooth as the prince's scarf, brighter towards the newest month. A month without a
+      // post is a small star on it.
+      const spots = Array.from({ length: n }, (_, i) => { const p = spot(i); return { x: p.x + y.ox, y: p.y + y.oy }; });
+      let d = `M${spots[0].x} ${spots[0].y}`; const along = [0], probe = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      spots.slice(1).forEach((b, i) => { const a = spots[i], mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2;
+        d += upright ? `C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}` : Math.abs(a.x - b.x) < 1 ? `C${a.x + w / cols * .6} ${a.y} ${b.x + w / cols * .6} ${b.y} ${b.x} ${b.y}` : `C${mx} ${a.y} ${mx} ${b.y} ${b.x} ${b.y}`;
+        probe.setAttribute('d', d); along.push(probe.getTotalLength()); });
+      for (const m of y.months) m.along = along[m.month - first];
+      y.path.replaceChildren(); const id = `trail${y.year}`, a = spots[0], b = spots.at(-1), ramp = svg(svg(y.path, 'defs'), 'linearGradient', { id, gradientUnits: 'userSpaceOnUse', x1: a.x, y1: rows > 1 ? box.y + y.oy : a.y, x2: rows > 1 ? a.x : b.x + .1, y2: rows > 1 ? box.y + box.h + y.oy : b.y });
+      svg(ramp, 'stop', { offset: 0, 'stop-color': '#f4c95d', 'stop-opacity': .25 }); svg(ramp, 'stop', { offset: 1, 'stop-color': '#ffe3a0', 'stop-opacity': 1 });
+      y.long = along.at(-1); // it stops at the edge of each planet and goes on behind it, so that it never shows through a dimmed one
+      const dash = []; let end = 0; for (const m of y.months) { const from = Math.max(end, m.along - m.R * .97), to = m.along + m.R * .97; dash.push(from - end, to - from); end = to; }
+      dash.push(Math.max(0, y.long - end), 9999);
+      y.lines = [['haze', 22], ['glow', 9], ['thread', 1.8]].map(([cls, width]) => [svg(y.path, 'path', { d, class: cls, stroke: `url(#${id})`, 'stroke-dasharray': dash.join(' ') }), width]); y.line = y.lines[2][0];
+      spots.forEach((p, i) => { if (!y.months.some((m) => m.month === first + i)) svg(y.path, 'path', { class: 'quiet', d: 'M0 -9Q1 -1 9 0Q1 1 0 9Q-1 1 -9 0Q-1 -1 0 -9Z', transform: `translate(${p.x} ${p.y})` }); });
+      y.spark = svg(y.path, 'circle', { class: 'spark', r: 3 });
     });
   }
   const find = (id) => { const m = months.find((v) => v.id === id); if (m) return { level: 2, m, y: m.of, id }; const y = years.find((v) => v.year === id); return y ? { level: 1, y, id } : id === 'all' ? { level: 0, id } : null; };
   const latest = () => find(years.at(-1).year);
   function view(p) {
-    if (p.level === 2) return { x: p.m.x, y: p.m.y, s: (upright ? (low() ? W * .26 : W * .34) : Math.min(H * .36, 320)) / (2 * p.m.R) };
+    if (p.level === 2) return { x: p.m.x, y: p.m.y, s: (upright ? (low() ? W * .23 : W * .3) : Math.min(H * .32, 290)) / (2 * p.y.R) };
     if (p.level === 1) return { x: p.y.ox + W / 2, y: p.y.oy + H / 2, s: 1 };
     const last = years.at(-1), wide = last.ox + W; return { x: wide / 2, y: H / 2 + (years.length > 1 ? H * .175 : 0), s: Math.min(upright ? .62 : .5, W * .92 / wide) };
   }
@@ -65,9 +78,9 @@
     const p = find(id) || latest(); if (at && p.id === at.id && !now) return;
     const from = cam, to = { ...view(p), c: middle(p), deep: p.level };
     for (const m of months) { m.k0 = m.k; m.k1 = p.m === m ? 1 : 0; }
-    const hop = at && at.level === 2 && p.level === 2; at = p;
+    const before = at, hop = at && at.level === 2 && p.level === 2 && at.y === p.y && !flight, far = hop ? Math.hypot(to.x - from.x, to.y - from.y) : 0; at = p;
     if (push) history.pushState(null, '', `#${p.id}`);
-    flight = !from || now || still.matches ? null : { from, to, hop, start: performance.now(), ms: hop ? 1300 : 1000 };
+    flight = !from || now || still.matches ? null : { from, to, hop: hop && { y: p.y, a: before.m.along, b: p.m.along }, start: performance.now(), ms: hop ? clamp(700 + far * to.s * .5, 900, 1500) : 1000 };
     if (!flight) { cam = to; for (const m of months) m.k = m.k1; }
     signs();
   }
@@ -84,11 +97,12 @@
   function frame(now) {
     const dt = Math.min(.05, (now - last) / 1000); last = now;
     if (flight) {
-      const raw = clamp((now - flight.start) / flight.ms, 0, 1), t = ease(raw), { from: a, to: b } = flight;
-      let s = Math.exp(lerp(Math.log(a.s), Math.log(b.s), t)); const u = Math.abs(a.s - b.s) < .001 ? t : (1 / s - 1 / a.s) / (1 / b.s - 1 / a.s);
-      if (flight.hop) s *= 1 - .62 * Math.sin(Math.PI * t); // out a little and in again: a hop
-      cam = { x: lerp(a.x, b.x, flight.hop ? t : u), y: lerp(a.y, b.y, flight.hop ? t : u), s, c: lerp(a.c, b.c, t), deep: lerp(a.deep, b.deep, t) };
-      for (const m of months) m.k = flight.hop ? (m.k1 ? clamp(t * 2 - 1, 0, 1) : m.k0 * clamp(1 - t * 2, 0, 1)) : lerp(m.k0, m.k1, t);
+      const raw = clamp((now - flight.start) / flight.ms, 0, 1), t = flight.hop ? raw ** 3 * (raw * (raw * 6 - 15) + 10) : ease(raw), { from: a, to: b } = flight;
+      const s = Math.exp(lerp(Math.log(a.s), Math.log(b.s), t)); const u = Math.abs(a.s - b.s) < .001 ? t : (1 / s - 1 / a.s) / (1 / b.s - 1 / a.s);
+      // From month to month the camera follows the ribbon, at the same distance all the way.
+      const on = flight.hop && flight.hop.y.line.getPointAtLength(lerp(flight.hop.a, flight.hop.b, t));
+      cam = { x: on ? on.x : lerp(a.x, b.x, u), y: on ? on.y : lerp(a.y, b.y, u), s, c: lerp(a.c, b.c, t), deep: lerp(a.deep, b.deep, t) };
+      for (const m of months) m.k = flight.hop ? (m.k1 ? Math.max(m.k0, ease(clamp(t * 1.6 - .6, 0, 1))) : m.k0 * (1 - ease(clamp(t * 1.6, 0, 1)))) : lerp(m.k0, m.k1, t);
       if (raw === 1) flight = null;
     }
     draw(dt, now / 1000); requestAnimationFrame(frame);
@@ -99,17 +113,17 @@
     for (const y of years) {
       const size = W * (upright ? 1.5 : 1.05) * cam.s; y.button.style.transform = `translate(${X(y.ox + W / 2)}px, ${Y(y.oy + H / 2)}px)`;
       y.spiral.style.transform = `translate(-50%, -50%) scale(${size / 800})`; y.button.style.setProperty('--under', `${size * .25}px`);
-      y.spiral.style.opacity = lerp(lerp(1, .1, near), 0, close); y.button.style.setProperty('--said', 1 - clamp(near * 2, 0, 1));
-      y.path.setAttribute('transform', `translate(${W / 2 - cam.x * cam.s} ${cam.c - cam.y * cam.s}) scale(${cam.s})`); y.path.style.opacity = lerp(0, .8, near) * lerp(1, .35, close);
+      y.spiral.style.opacity = lerp(1, 0, clamp(near * 1.1, 0, 1)); y.button.style.setProperty('--said', 1 - clamp(near * 2, 0, 1));
+      y.path.setAttribute('transform', `translate(${W / 2 - cam.x * cam.s} ${cam.c - cam.y * cam.s}) scale(${cam.s})`); y.path.style.opacity = near * lerp(1, upright ? .3 : .6, close);
+      for (const [e, width] of y.lines) e.setAttribute('stroke-width', width / cam.s);
+      if (!still.matches && near > 0) { const t = time / 16 % 1, p = y.line.getPointAtLength(y.long * t); y.spark.setAttribute('cx', p.x); y.spark.setAttribute('cy', p.y); y.spark.setAttribute('r', 3 / cam.s); y.spark.style.opacity = Math.min(1, t * 12, (1 - t) * 12); }
       for (const m of y.months) {
         const x = X(m.x), v = Y(m.y), R = m.R * cam.s, k = m.k, away = x < -600 || x > W + 600 || v < -600 || v > H + 600;
-        m.el.style.visibility = m.ringBack.style.visibility = m.ringFront.style.visibility = away ? 'hidden' : ''; if (away) continue;
+        m.el.style.visibility = away ? 'hidden' : ''; for (const o of m.moons) for (const e of o.tails) e.style.visibility = away ? 'hidden' : ''; if (away) continue;
         m.world.style.transform = `translate(${x}px, ${v}px)`; m.body.style.transform = `translate(-50%, -50%) scale(${R / 124})`; // drawn 400 wide, the planet itself 248
         m.name.style.transform = `translate(-50%, ${R * (upright ? 1.02 : 1.3)}px)`; m.name.style.opacity = near * (1 - close);
-        m.el.style.opacity = near ** 2 * (at.m && at.m !== m ? lerp(1, upright ? .14 : .4, close) : 1);
-        const rx = lerp(R * 1.75, upright ? W * (low() ? .3 : .25) : Math.min(W * .3, 400), k), ry = lerp(R * .5, upright ? tall() : Math.min(box.h * .3, 190), k), tilt = lerp(-.28, upright ? 0 : -.1, k), c = Math.cos(tilt), s = Math.sin(tilt), deg = tilt * 180 / Math.PI;
-        const a = `${x - rx * c} ${v - rx * s}`, b = `${x + rx * c} ${v + rx * s}`, arc = `A${rx} ${ry} ${deg}`;
-        m.ringBack.setAttribute('d', `M${a}${arc} 0 1 ${b}`); m.ringFront.setAttribute('d', `M${a}${arc} 0 0 ${b}`); m.ringBack.style.opacity = m.ringFront.style.opacity = near * .5 * m.el.style.opacity;
+        m.el.style.opacity = near ** 2 * lerp(1, upright ? .14 : .4, close * (1 - m.k));
+        const rx = lerp(R * 1.75, upright ? W * (low() ? .3 : .25) : Math.min(W * .3, 400), k), ry = lerp(R * .5, upright ? tall() : Math.min(box.h * .3, 190), k), tilt = lerp(-.28, upright ? 0 : -.1, k), c = Math.cos(tilt), s = Math.sin(tilt);
         const n = m.moons.length;
         m.moons.forEach((o, i) => {
           if (!still.matches) o.free += dt * .3 * (1 - k);
@@ -117,6 +131,10 @@
           const place = (upright && !low() ? (n === 1 ? 1.35 : -1.9 + i * 2 * Math.PI / n) : (n === 1 ? .12 : Math.PI + .12 + i * 2 * Math.PI / n)) + (still.matches ? 0 : Math.sin(time * .5 + i * 2) * .035);
           const turn = Math.atan2(Math.sin(place - o.free), Math.cos(place - o.free)), t = o.free + turn * k, ex = Math.cos(t) * rx, ey = Math.sin(t) * ry, size = lerp(y.R * cam.s * .95 * o.grow, upright ? 104 * Math.min(o.grow, 1.2) : 168 * o.grow, k);
           o.a.style.transform = `translate(${x + ex * c - ey * s}px, ${v + ex * s + ey * c}px)`; o.a.style.zIndex = Math.sin(t) < 0 && k < .5 ? 1 : 4;
+          const at = (q) => [x + Math.cos(q) * rx * c - Math.sin(q) * ry * s, v + Math.cos(q) * rx * s + Math.sin(q) * ry * c], d = ['', ''], long = lerp(1.5, 1, k); let side = -1;
+          for (let q = 0; q <= 24; q++) { const w = t - long * q / 24, now = Math.sin(w) < 0 ? 0 : 1, [px, py] = at(w), p = `${px.toFixed(1)} ${py.toFixed(1)}`; if (side >= 0) d[side] += `L${p}`; if (now !== side) d[now] += `M${p}`; side = now; }
+          const [hx, hy] = at(t), [tx, ty] = at(t - long); o.fade.setAttribute('x1', hx); o.fade.setAttribute('y1', hy); o.fade.setAttribute('x2', tx); o.fade.setAttribute('y2', ty);
+          o.tails.forEach((e, z) => { e.setAttribute('d', d[z]); e.style.opacity = m.el.style.opacity; e.style.strokeWidth = lerp(2, 2.6, k); });
           o.body.style.transform = `translate(-50%, -50%) scale(${size / 200})`; o.label.style.transform = `translate(-50%, ${size * .47}px)`; o.label.style.opacity = clamp(k * 2 - 1, 0, 1);
         });
       }
