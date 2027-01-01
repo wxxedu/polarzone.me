@@ -1,15 +1,18 @@
 ---
 layout: page
+part: blog
 ---
-<header><a class="star" href="../../" aria-label="首页"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2L19.5 12.5L30 16L19.5 19.5L16 30L12.5 19.5L2 16L12.5 12.5Z"/></svg></a><a href="../">Blog</a></header>
-<main>
-<article>
+<main class="read">
+<header class="cover">
 <h1>{{ page.title | escape }}</h1>
 <time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%Y 年 %-m 月 %-d 日' }}</time>
+<svg class="thing" viewBox="40 0 120 84" aria-hidden="true">{% include thing.html kind=page.planet %}</svg>
+</header>
+<article>
 {{ content }}
 </article>
-<nav aria-label="其他文章">
-{% if page.previous %}<a href="../{{ page.previous.slug }}/"><small>上一篇</small>{{ page.previous.title | escape }}</a>{% endif %}
-{% if page.next %}<a class="next" href="../{{ page.next.slug }}/"><small>下一篇</small>{{ page.next.title | escape }}</a>{% endif %}
-</nav>
 </main>
+<nav class="others" aria-label="其他文章">
+{% if page.previous %}<a href="../{{ page.previous.slug }}/">{% include planet.html kind=page.previous.planet %}{{ page.previous.title | escape }}</a>{% endif %}
+{% if page.next %}<a href="../{{ page.next.slug }}/">{% include planet.html kind=page.next.planet %}{{ page.next.title | escape }}</a>{% endif %}
+</nav>

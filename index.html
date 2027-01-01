@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!DOCTYPE html>
 <html lang="zh-Hans">
 <head>
@@ -6,6 +9,7 @@
 <title>小王子</title>
 <meta name="theme-color" content="#0e1433">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2L19.5 12.5L30 16L19.5 19.5L16 30L12.5 19.5L2 16L12.5 12.5Z' fill='%23f4c95d'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/wenkai.css">
 <style>
 /* A drawing of our own: a child on a very small planet, with a rose. Touch it and the sun goes down once more. */
 html, body { height: 100%; margin: 0; background: #0e1433; overflow: hidden; }
@@ -33,6 +37,14 @@ svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 @keyframes hide { 0%, 100% { opacity: 1; } 28%, 64% { opacity: .12; } }
 @keyframes sun { 0% { opacity: 0; transform: translateY(-160px); } 18% { opacity: 1; } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(420px); } }
 @media (prefers-reduced-motion: reduce) { .star, .float, .sway, .puff, .shoot { animation: none; } }
+/* The other planets, one for each part of the site. */
+.part { position: fixed; z-index: 1; width: clamp(104px, 13vw, 176px); text-align: center; color: #fff1cf; text-decoration: none; font: clamp(18px, 1.6vw, 22px)/1.4 "LXGW WenKai", "Kaiti SC", KaiTi, serif; animation: float 11s ease-in-out infinite; }
+.part .planet { position: static; display: block; width: 100%; height: auto; overflow: visible; transition: transform .5s cubic-bezier(.2, .8, .3, 1); }
+.part:hover .planet { transform: rotate(-7deg) scale(1.05); }
+.part:focus-visible { outline: 2px solid #f4c95d; outline-offset: 6px; border-radius: 12px; }
+.posts { left: 15%; top: 20%; } .works { right: 13%; top: 42%; animation-delay: -5s; }
+@media (max-aspect-ratio: 3/4) { .part { width: 132px; } .posts { left: 7%; top: 3%; } .works { right: 7%; top: 9%; } }
+@media (prefers-reduced-motion: reduce) { .part { animation: none; } .part .planet { transition: none; } }
 </style>
 </head>
 <body>
@@ -82,6 +94,8 @@ svg { position: absolute; inset: 0; width: 100%; height: 100%; }
   </g>
 </svg>
 </button>
+<a class="part posts" href="blog/">{% include planet.html kind="lamp" %}文章</a>
+<a class="part works" href="works/">{% include planet.html kind="plane" %}作品</a>
 <script>
 const scene = document.getElementById('scene'), $ = (id) => document.getElementById(id);
 let seed = 12; const roll = () => (seed = (seed * 16807) % 2147483647) / 2147483647;

@@ -3,5 +3,5 @@ timezone: Asia/Singapore
 permalink: /blog/:title/
 defaults:
   - scope: { type: posts }
-    values: { layout: post }
+    values: { layout: post, part: blog, planet: rose }
 exclude: [README.md]

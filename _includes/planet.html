@@ -1,0 +1,10 @@
+{% comment %}A small planet with one thing on it. kind: a name from thing.html.{% endcomment %}
+{% case include.kind %}{% when 'lamp','coins','pot' %}{% assign c = '#cfc4ef,#8d83c4,#4b4580' %}{% when 'bottle' %}{% assign c = '#b5dde2,#5f9cb8,#34507f' %}{% when 'plane','browser' %}{% assign c = '#f3d9a0,#d6a56b,#7a5360' %}{% when 'sunrise','sheep','book' %}{% assign c = '#c8dfae,#7fa77c,#3f5f66' %}{% when 'cards','tower' %}{% assign c = '#f2b9a0,#c9786f,#6a3f5f' %}{% else %}{% assign c = '#f0cfa8,#c08a72,#5f4560' %}{% endcase %}{% assign c = c | split: ',' %}
+<svg class="planet" viewBox="0 0 200 200" aria-hidden="true">
+<defs><radialGradient id="g-{{ include.kind }}" cx=".36" cy=".2" r=".9"><stop offset="0" stop-color="{{ c[0] }}"/><stop offset=".5" stop-color="{{ c[1] }}"/><stop offset="1" stop-color="{{ c[2] }}"/></radialGradient><radialGradient id="h-{{ include.kind }}"><stop offset=".55" stop-color="{{ c[0] }}" stop-opacity=".34"/><stop offset="1" stop-color="{{ c[0] }}" stop-opacity="0"/></radialGradient></defs>
+<circle cx="100" cy="133" r="84" fill="url(#h-{{ include.kind }})"/>
+{% include thing.html kind=include.kind %}
+<circle cx="100" cy="133" r="51" fill="url(#g-{{ include.kind }})"/>
+<g fill="{{ c[2] }}" opacity=".4"><ellipse cx="80" cy="121" rx="9" ry="6"/><ellipse cx="116" cy="146" rx="12" ry="8"/><ellipse cx="87" cy="158" rx="6" ry="4"/><ellipse cx="128" cy="117" rx="5" ry="4"/></g>
+<path d="M49.500 126Q46 180 100 184Q154 180 150.500 126Q146 168 100 171Q57 168 49.500 126Z" fill="#2c2550" opacity=".25"/>
+</svg>

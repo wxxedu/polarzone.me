@@ -1,17 +1,24 @@
 # polarzone.me
 
-个人网站。首页是一页小王子（`index.html`），文章在 `/blog/`。推到 `main` 后由 GitHub Pages（自带的 Jekyll）发布。
+个人网站。首页是小王子（`index.html`），天上的两颗小行星通向文章（`/blog/`）和作品（`/works/`）。推到 `main` 后由 GitHub Pages（自带的 Jekyll）发布。
 
 写文章：新建 `_posts/年-月-日-英文短名.md`，开头写标题，下面是 Markdown 正文。英文短名就是网址。
 
 ```
 ---
 title: 标题
+planet: lamp
 ---
 
 正文
 ```
 
+`planet` 是这篇文章的星球上放什么，可选的都画在 `_includes/thing.html` 里，不写就是玫瑰。
+
+作品写在 `_data/works.yml`。
+
 图片放在 `blog/images/`，正文里写 `![说明](../images/文件名.jpg)`。
+
+字体是霞鹜文楷（`fonts/`，OFL 许可），按字符分成小块，浏览器只下载用到的。
 
 血染钟楼（games.polarzone.me）在另一个仓库里。

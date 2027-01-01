@@ -1,11 +1,11 @@
 ---
 layout: page
-title: Blog
+title: 文章
+part: blog
 ---
-<header><a class="star" href="../" aria-label="首页"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2L19.5 12.5L30 16L19.5 19.5L16 30L12.5 19.5L2 16L12.5 12.5Z"/></svg></a></header>
-<main>
-<h1>Blog</h1>
-<ul class="posts">
-{% for post in site.posts %}<li><a href="{{ post.slug }}/">{{ post.title | escape }}</a><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%Y.%m.%d' }}</time></li>
+<main class="sky">
+<h1>文章</h1>
+<ul class="planets">
+{% for post in site.posts %}<li><a href="{{ post.slug }}/">{% include planet.html kind=post.planet %}<b>{{ post.title | escape }}</b></a><time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%Y.%-m.%-d' }}</time></li>
 {% endfor %}</ul>
 </main>

@@ -1,0 +1,11 @@
+---
+layout: page
+title: 作品
+part: works
+---
+<main class="sky">
+<h1>作品</h1>
+<ul class="planets works">
+{% for work in site.data.works %}<li><a href="{{ work.url }}">{% include planet.html kind=work.planet %}<b>{{ work.name | escape }}</b></a><p>{{ work.about | escape }}</p></li>
+{% endfor %}</ul>
+</main>

@@ -1,5 +1,6 @@
 ---
 title: 60 分
+planet: pot
 ---
 
 这两天看 Jensen Huang 的传记 The Thinking Machine。当年 Nvidia 吞并对手 3dfx 的时候，3dfx 的工程师对 Nvidia 充满敌意。在被迫加入 Nvidia 之后，其中一个工程师震惊地发现 Nvidia 的代码库有多乱，而他们在 3dfx 花了大量的精力思考如何构建一套干净的代码库。这位工程师后来评价说：Nvidia 的代码库就像刚打过仗的战场那样。——这在某种程度上是 Nvidia 能赢的关键，我觉得也是一种荣耀。

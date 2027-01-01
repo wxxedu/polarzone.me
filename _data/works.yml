@@ -1,0 +1,13 @@
+# planet: a name from _includes/thing.html
+- name: Kour
+  planet: browser
+  url: https://getkour.app
+  about: 跨平台的浏览器，端到端加密同步。
+- name: ParkourNote
+  planet: book
+  url: https://note.parkourlabs.io
+  about: 读论文、做笔记的地方。
+- name: 血染钟楼
+  planet: tower
+  url: https://games.polarzone.me
+  about: 和朋友们一起玩的线上版。
