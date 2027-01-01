@@ -30,7 +30,7 @@
     y.spiral = $('.spiral', y.button);
   }
 
-  let W, H, box, upright, at, cam, flight = null;
+  let W, H, box, upright, at, cam, flight = null, drag = null;
   // Where everything is, in units that are pixels when one year fills the screen.
   function layout() {
     W = stage.clientWidth; H = stage.clientHeight; upright = W < H * .9;
@@ -66,7 +66,7 @@
   const find = (id) => { const m = months.find((v) => v.id === id); if (m) return { level: 2, m, y: m.of, id }; const y = years.find((v) => v.year === id); return y ? { level: 1, y, id } : id === 'all' ? { level: 0, id } : null; };
   const latest = () => find(years.at(-1).year);
   function view(p) {
-    if (p.level === 2) return { x: p.m.x, y: p.m.y, s: (upright ? (low() ? W * .23 : W * .3) : Math.min(H * .32, 290)) / (2 * p.y.R) };
+    if (p.level === 2) return { x: p.m.x, y: p.m.y, s: (upright ? (low() ? W * .23 : W * .3) : Math.min(H * .25, 250)) / (2 * p.y.R) };
     if (p.level === 1) return { x: p.y.ox + W / 2, y: p.y.oy + H / 2, s: 1 };
     const last = years.at(-1), wide = last.ox + W; return { x: wide / 2, y: H / 2 + (years.length > 1 ? H * .175 : 0), s: Math.min(upright ? .62 : .5, W * .92 / wide) };
   }
@@ -74,13 +74,13 @@
   const tall = () => clamp((H - 70 - 107 - box.y - 52) / 2, 20, 230), low = () => tall() < 150;
   const middle = (p) => p.level === 2 && upright ? (H - 70 - 107 + box.y + 52) / 2 : p.level === 2 || p.level === 0 ? box.y + box.h / 2 - (p.level === 2 && !upright ? 14 : 0) : H / 2;
 
-  function go(id, { push = true, now = false } = {}) {
-    const p = find(id) || latest(); if (at && p.id === at.id && !now) return;
+  function go(id, { push = true, now = false, glide = false } = {}) {
+    const p = find(id) || latest(); if (at && p.id === at.id && !now && !glide) return;
     const from = cam, to = { ...view(p), c: middle(p), deep: p.level };
     for (const m of months) { m.k0 = m.k; m.k1 = p.m === m ? 1 : 0; }
-    const before = at, hop = at && at.level === 2 && p.level === 2 && at.y === p.y && !flight, far = hop ? Math.hypot(to.x - from.x, to.y - from.y) : 0; at = p;
-    if (push) history.pushState(null, '', `#${p.id}`);
-    flight = !from || now || still.matches ? null : { from, to, hop: hop && { y: p.y, a: before.m.along, b: p.m.along }, start: performance.now(), ms: hop ? clamp(700 + far * to.s * .5, 900, 1500) : 1000 };
+    const before = at, hop = at && at.level === 2 && p.level === 2 && at.y === p.y && !flight && !glide, far = hop ? Math.hypot(to.x - from.x, to.y - from.y) : 0; at = p;
+    if (push && location.hash !== `#${p.id}`) history.pushState(null, '', `#${p.id}`);
+    flight = !from || now || still.matches ? null : { from, to, hop: hop && { y: p.y, a: before.m.along, b: p.m.along }, start: performance.now(), ms: hop ? clamp(700 + far * to.s * .5, 900, 1500) : glide ? 650 : 1000 };
     if (!flight) { cam = to; for (const m of months) m.k = m.k1; }
     signs();
   }
@@ -123,19 +123,23 @@
         m.world.style.transform = `translate(${x}px, ${v}px)`; m.body.style.transform = `translate(-50%, -50%) scale(${R / 124})`; // drawn 400 wide, the planet itself 248
         m.name.style.transform = `translate(-50%, ${R * (upright ? 1.02 : 1.3)}px)`; m.name.style.opacity = near * (1 - close);
         m.el.style.opacity = near ** 2 * lerp(1, upright ? .14 : .4, close * (1 - m.k));
-        const rx = lerp(R * 1.75, upright ? W * (low() ? .3 : .25) : Math.min(W * .3, 400), k), ry = lerp(R * .5, upright ? tall() : Math.min(box.h * .3, 190), k), tilt = lerp(-.28, upright ? 0 : -.1, k), c = Math.cos(tilt), s = Math.sin(tilt);
-        const n = m.moons.length;
+        const rx = lerp(R * 1.75, upright ? W * (low() ? .3 : .25) : Math.min(W * .3, 400), k), ry = lerp(R * .5, upright ? tall() : clamp(box.h * .33, R + 34, 190), k), tilt = lerp(-.28, upright ? 0 : -.1, k), c = Math.cos(tilt), s = Math.sin(tilt);
+        const n = m.moons.length, flat = !upright;
+        // They wait while one is pointed at, and hurry a little when behind the planet.
+        const held = drag?.moved || m.el.matches(':has(.moon:hover, .moon:focus-visible)'); m.pace = lerp(m.pace || 0, still.matches || held || k < .99 ? 0 : 1, .06);
+        if (k === 0) m.spin = 0; m.spin = (m.spin || 0) + dt * .1 * m.pace * (n === 1 && flat ? 1 + 1.6 * Math.max(0, -Math.sin(m.spin + .12)) : 1);
         m.moons.forEach((o, i) => {
           if (!still.matches) o.free += dt * .3 * (1 - k);
           // Near, each moon has a place of its own, so that its name can be read and touched.
-          const place = (upright && !low() ? (n === 1 ? 1.35 : -1.9 + i * 2 * Math.PI / n) : (n === 1 ? .12 : Math.PI + .12 + i * 2 * Math.PI / n)) + (still.matches ? 0 : Math.sin(time * .5 + i * 2) * .035);
-          const turn = Math.atan2(Math.sin(place - o.free), Math.cos(place - o.free)), t = o.free + turn * k, ex = Math.cos(t) * rx, ey = Math.sin(t) * ry, size = lerp(y.R * cam.s * .95 * o.grow, upright ? 104 * Math.min(o.grow, 1.2) : 168 * o.grow, k);
-          o.a.style.transform = `translate(${x + ex * c - ey * s}px, ${v + ex * s + ey * c}px)`; o.a.style.zIndex = Math.sin(t) < 0 && k < .5 ? 1 : 4;
+          const place = (upright && !low() ? (n === 1 ? 1.35 : -1.9 + i * 2 * Math.PI / n) : (n === 1 ? .12 : Math.PI + .12 + i * 2 * Math.PI / n)) + m.spin;
+          const turn = Math.atan2(Math.sin(place - o.free), Math.cos(place - o.free)), t = o.free + turn * k, ex = Math.cos(t) * rx, ey = Math.sin(t) * ry, size = lerp(y.R * cam.s * .95 * o.grow, upright ? 104 * Math.min(o.grow, 1.2) : Math.min(168, H * .2) * o.grow, k);
+          o.a.style.transform = `translate(${x + ex * c - ey * s}px, ${v + ex * s + ey * c}px)`; o.a.style.zIndex = Math.sin(t) < 0 && (flat || k < .5) ? 1 : 4;
           const at = (q) => [x + Math.cos(q) * rx * c - Math.sin(q) * ry * s, v + Math.cos(q) * rx * s + Math.sin(q) * ry * c], d = ['', ''], long = lerp(1.5, 1, k); let side = -1;
-          for (let q = 0; q <= 24; q++) { const w = t - long * q / 24, now = Math.sin(w) < 0 ? 0 : 1, [px, py] = at(w), p = `${px.toFixed(1)} ${py.toFixed(1)}`; if (side >= 0) d[side] += `L${p}`; if (now !== side) d[now] += `M${p}`; side = now; }
+          for (let q = 0; q <= 24; q++) { const w = t - long * q / 24, now = Math.sin(w) < 0 && (flat || k < .5) ? 0 : 1, [px, py] = at(w), p = `${px.toFixed(1)} ${py.toFixed(1)}`; if (side >= 0) d[side] += `L${p}`; if (now !== side) d[now] += `M${p}`; side = now; }
           const [hx, hy] = at(t), [tx, ty] = at(t - long); o.fade.setAttribute('x1', hx); o.fade.setAttribute('y1', hy); o.fade.setAttribute('x2', tx); o.fade.setAttribute('y2', ty);
           o.tails.forEach((e, z) => { e.setAttribute('d', d[z]); e.style.opacity = m.el.style.opacity; e.style.strokeWidth = lerp(2, 2.6, k); });
-          o.body.style.transform = `translate(-50%, -50%) scale(${size / 200})`; o.label.style.transform = `translate(-50%, ${size * .47}px)`; o.label.style.opacity = clamp(k * 2 - 1, 0, 1);
+          o.body.style.transform = `translate(-50%, -50%) scale(${size / 200})`; o.label.style.transform = `translate(-50%, ${size * .47}px)`; // a name is not read through the planet
+          const hidden = flat && Math.sin(t) < 0 ? clamp((R + 50 - Math.abs(ex)) / 60, 0, 1) : 0; o.label.style.opacity = clamp(k * 2 - 1, 0, 1) * (1 - hidden);
         });
       }
     }
@@ -151,11 +155,29 @@
   }
   stage.addEventListener('click', (e) => { if (!e.target.closest('button, a')) out(); });
   addEventListener('keydown', (e) => { if (e.metaKey || e.ctrlKey || e.altKey) return; if (e.key === 'Escape') out(); const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key], m = step && at.m && months[months.indexOf(at.m) + step]; if (m) go(m.id); });
+  // Dragged, the sky follows the hand; let go, it settles on the month (or the year) it was sent towards.
+  stage.addEventListener('dragstart', (e) => e.preventDefault());
+  stage.addEventListener('pointerdown', (e) => { if (e.button || !e.isPrimary || flight || at.level === 0) return; drag = { id: e.pointerId, x: e.clientX, y: e.clientY, from: cam, px: e.clientX, py: e.clientY, when: e.timeStamp, vx: 0, vy: 0, moved: false }; });
+  stage.addEventListener('pointermove', (e) => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    if (!drag.moved) { if (Math.hypot(dx, dy) < 7) return; drag.moved = true; stage.setPointerCapture(e.pointerId); stage.classList.add('dragged'); }
+    const ms = Math.max(1, e.timeStamp - drag.when); drag.vx = lerp(drag.vx, (e.clientX - drag.px) / ms, .5); drag.vy = lerp(drag.vy, (e.clientY - drag.py) / ms, .5); drag.px = e.clientX; drag.py = e.clientY; drag.when = e.timeStamp;
+    cam = { ...drag.from, x: drag.from.x - dx / cam.s, y: drag.from.y - dy / cam.s }; });
+  function release(e) {
+    if (!drag || (e && e.pointerId !== drag.id)) return; const d = drag; drag = null; if (!d.moved) return;
+    stage.classList.remove('dragged'); stage.addEventListener('click', stop, { capture: true }); setTimeout(() => stage.removeEventListener('click', stop, { capture: true }), 50);
+    const idle = e && e.timeStamp - d.when > 90, moved = { x: cam.x - d.from.x, y: cam.y - d.from.y }, gone = { x: moved.x - (idle ? 0 : d.vx * 120 / cam.s), y: moved.y - (idle ? 0 : d.vy * 120 / cam.s) }, here = view(at);
+    let best = at.id, most = .25, least = 0; const all = at.level === 2 ? at.y.months.map((m) => m.id) : years.map((y) => y.year), i = all.indexOf(at.id); for (const o of [all[i - 1], all[i + 1]]) { if (!o) continue; const v = view(find(o)), x = v.x - here.x, y = v.y - here.y, part = (gone.x * x + gone.y * y) / (x * x + y * y); if (part > most) { most = part; least = Math.hypot(x, y); best = o; } }
+    // A throw goes one month; further only if the hand itself went further.
+    if (best !== at.id) { const near = (o) => { const v = view(find(o)); return Math.hypot(v.x - here.x - moved.x, v.y - here.y - moved.y); }; for (const m of at.level === 2 ? at.y.months : []) if (near(m.id) < near(best) && Math.hypot(moved.x, moved.y) > least * 1.4) best = m.id; }
+    go(best, { glide: true });
+  }
+  const stop = (e) => { e.stopPropagation(); e.preventDefault(); };
+  addEventListener('pointerup', release); addEventListener('pointercancel', release);
   let rolled = 0, rest = 0, lastWheel = 0;
   stage.addEventListener('wheel', (e) => { e.preventDefault(); const now = performance.now(); if (now - lastWheel > 180) rolled = 0; lastWheel = now; if (now < rest) { rest = Math.max(rest, now + 120); return; }
     rolled += e.deltaY * (e.ctrlKey ? 8 : 1); if (Math.abs(rolled) < 70) return; rolled < 0 ? into(e.clientX, e.clientY) : out(); rolled = 0; rest = now + 1000; }, { passive: false });
   let pinch = 0; const spread = (e) => Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
-  stage.addEventListener('touchstart', (e) => { pinch = e.touches.length === 2 ? spread(e) : 0; }, { passive: true });
+  stage.addEventListener('touchstart', (e) => { if (e.touches.length === 2) release(); pinch = e.touches.length === 2 ? spread(e) : 0; }, { passive: true });
   stage.addEventListener('touchmove', (e) => { if (e.touches.length !== 2) return; e.preventDefault(); if (!pinch) return; const r = spread(e) / pinch; if (r > 1.25) { into((e.touches[0].clientX + e.touches[1].clientX) / 2, (e.touches[0].clientY + e.touches[1].clientY) / 2); pinch = 0; } else if (r < .8) { out(); pinch = 0; } }, { passive: false });
   addEventListener('popstate', () => go(location.hash.slice(1), { push: false }));
   addEventListener('resize', () => { layout(); flight = null; go(at.id, { push: false, now: true }); });

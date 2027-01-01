@@ -108,3 +108,7 @@ blockquote p { margin: 0; }
 .hops button { pointer-events: auto; padding: 8px 6px; font-size: 19px; color: #f4e6c8; } .hops button:hover { color: #f4c95d; } .hops .before::before { content: "←"; margin-right: .5em; } .hops .after::after { content: "→"; margin-left: .5em; }
 .mapped .galaxy b { position: absolute; transform: translate(-50%, var(--under)); }
 .map .galaxy b { font-size: 34px; } .map .galaxy small { font-size: 18px; }
+/* No stars among the letters of the heading. */
+.mapped .heavens { position: absolute; inset: 0; overflow: hidden; -webkit-mask: radial-gradient(ellipse min(46vw, 330px) 105px at 50% calc(5vh + 130px), transparent 82%, #000); mask: radial-gradient(ellipse min(46vw, 330px) 105px at 50% calc(5vh + 130px), transparent 82%, #000); }
+.mapped .stage { cursor: grab !important; } .mapped .stage.dragged, .mapped .stage.dragged * { cursor: grabbing !important; }
+@media (min-width: 641px) { .hops { justify-content: space-between; padding: 0 max(32px, 3vw); } .hops .after:only-child { margin-left: auto; } }
