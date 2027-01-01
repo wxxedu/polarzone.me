@@ -1,0 +1,7 @@
+title: polarzone.me
+timezone: Asia/Singapore
+permalink: /blog/:title/
+defaults:
+  - scope: { type: posts }
+    values: { layout: post }
+exclude: [README.md]

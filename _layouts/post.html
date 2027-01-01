@@ -1,0 +1,15 @@
+---
+layout: page
+---
+<header><a class="star" href="../../" aria-label="首页"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2L19.5 12.5L30 16L19.5 19.5L16 30L12.5 19.5L2 16L12.5 12.5Z"/></svg></a><a href="../">Blog</a></header>
+<main>
+<article>
+<h1>{{ page.title | escape }}</h1>
+<time datetime="{{ page.date | date: '%Y-%m-%d' }}">{{ page.date | date: '%Y 年 %-m 月 %-d 日' }}</time>
+{{ content }}
+</article>
+<nav aria-label="其他文章">
+{% if page.previous %}<a href="../{{ page.previous.slug }}/"><small>上一篇</small>{{ page.previous.title | escape }}</a>{% endif %}
+{% if page.next %}<a class="next" href="../{{ page.next.slug }}/"><small>下一篇</small>{{ page.next.title | escape }}</a>{% endif %}
+</nav>
+</main>
